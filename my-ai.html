@@ -1,0 +1,388 @@
+<title>Build Your AI</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: two-pane workbench. Left is the AI's "brain" you can see and teach; right is a live chat with it. Stacks on phones. */
+:root {
+  --bg: #eef1f4;
+  --panel: #ffffff;
+  --ink: #16202b;
+  --muted: #5b6776;
+  --line: #d6dce3;
+  --accent: #2f5bea;
+  --accent-ink: #ffffff;
+  --you: #e3e9fd;
+  --ai: #ffffff;
+  --good: #1f8a5b;
+  --mid: #b7791f;
+  --warn: #b4361f;
+  --font-display: "Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
+  --font-body: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #0f141b; --panel: #171e28; --ink: #e6ebf2; --muted: #94a1b2; --line: #2a3442;
+  --accent: #7c9bff; --accent-ink: #0b1020; --you: #24315a; --ai: #1c2430;
+  --good: #4fd19a; --mid: #f0b35a; --warn: #ff8a73; color-scheme: dark;
+} }
+:root[data-theme="dark"] {
+  --bg: #0f141b; --panel: #171e28; --ink: #e6ebf2; --muted: #94a1b2; --line: #2a3442;
+  --accent: #7c9bff; --accent-ink: #0b1020; --you: #24315a; --ai: #1c2430;
+  --good: #4fd19a; --mid: #f0b35a; --warn: #ff8a73; color-scheme: dark;
+}
+html, body { height: 100%; }
+body {
+  background: var(--bg); color: var(--ink); font-family: var(--font-body); font-size: 15px; line-height: 1.55;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 16px; box-sizing: border-box;
+}
+*, *::before, *::after { box-sizing: inherit; }
+.app { display: grid; grid-template-columns: 340px 1fr; gap: 16px; height: 100%; max-width: 1200px; margin: 0 auto; }
+.panel { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; min-width: 0; }
+.brain { padding: 20px; display: flex; flex-direction: column; gap: 18px; overflow-y: auto; }
+.brand { display: flex; align-items: center; gap: 12px; }
+.avatar {
+  width: 44px; height: 44px; border-radius: 12px; background: var(--accent); color: var(--accent-ink);
+  display: grid; place-items: center; font-family: var(--font-display); font-weight: 700; font-size: 22px; flex: none;
+}
+h1 { font-family: var(--font-display); font-size: 22px; margin: 0; line-height: 1.1; text-wrap: balance; }
+.sub { color: var(--muted); font-size: 13px; margin: 2px 0 0; }
+label, .label { font-size: 11px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); display: block; margin-bottom: 6px; }
+input[type=text], textarea {
+  width: 100%; font: inherit; color: var(--ink); background: var(--bg); border: 1px solid var(--line);
+  border-radius: 10px; padding: 9px 11px;
+}
+textarea { resize: vertical; min-height: 64px; font-size: 14px; }
+input:focus-visible, textarea:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.stat { background: var(--bg); border-radius: 10px; padding: 8px 10px; }
+.stat b { display: block; font-family: var(--font-display); font-size: 20px; font-variant-numeric: tabular-nums; line-height: 1.2; }
+.stat span { font-size: 11px; color: var(--muted); }
+.teach { display: flex; flex-direction: column; gap: 8px; }
+.row { display: flex; gap: 8px; flex-wrap: wrap; }
+.btn {
+  font: 500 13px var(--font-body); border-radius: 9px; padding: 7px 12px; cursor: pointer;
+  background: transparent; color: var(--ink); border: 1px solid var(--line);
+}
+.btn:hover { border-color: var(--accent); }
+.btn.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+.btn:disabled { opacity: .5; cursor: default; }
+.mem-list { display: flex; flex-direction: column; gap: 6px; max-height: 260px; overflow-y: auto; }
+.mem { display: grid; grid-template-columns: 1fr auto; gap: 4px 8px; align-items: start; font-size: 13px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 10px; }
+.mem .q { font-weight: 600; overflow-wrap: anywhere; }
+.mem .a { color: var(--muted); grid-column: 1; overflow-wrap: anywhere; }
+.mem button { grid-row: 1 / span 2; grid-column: 2; background: none; border: 0; color: var(--muted); cursor: pointer; font-size: 16px; padding: 0 4px; }
+.mem button:hover { color: var(--warn); }
+.hint { font-size: 12px; color: var(--muted); margin: 0; }
+details summary { cursor: pointer; font-size: 13px; font-weight: 500; }
+details[open] summary { margin-bottom: 8px; }
+.toast { font-size: 12px; color: var(--good); min-height: 1em; }
+
+.chat { display: flex; flex-direction: column; overflow: hidden; }
+.chat-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 18px; border-bottom: 1px solid var(--line); }
+.chat-head .who { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.chat-head .avatar { width: 32px; height: 32px; font-size: 16px; border-radius: 9px; }
+.chat-head strong { font-family: var(--font-display); font-size: 17px; font-weight: 700; }
+.status { font-size: 12px; color: var(--muted); }
+.log { flex: 1; overflow-y: auto; padding: 20px 18px; display: flex; flex-direction: column; gap: 14px; }
+.msg { display: flex; gap: 10px; max-width: 78ch; }
+.msg .avatar { width: 28px; height: 28px; font-size: 14px; border-radius: 8px; margin-top: 2px; }
+.msg.you { align-self: flex-end; flex-direction: row-reverse; }
+.bubble { background: var(--ai); border: 1px solid var(--line); border-radius: 14px; padding: 10px 14px; min-width: 0; overflow-wrap: anywhere; white-space: pre-wrap; }
+.msg.you .bubble { background: var(--you); border-color: transparent; }
+.msg.learn .bubble { border-style: dashed; border-color: var(--mid); }
+.meta { display: flex; align-items: center; gap: 6px; font-family: var(--font-mono); font-size: 11px; color: var(--muted); margin-top: 6px; white-space: normal; }
+.meter { width: 48px; height: 5px; border-radius: 3px; background: var(--line); overflow: hidden; }
+.meter i { display: block; height: 100%; }
+.starters { display: flex; flex-wrap: wrap; gap: 8px; padding: 0 18px 12px; }
+.chip {
+  font: 500 13px var(--font-body); color: var(--ink); background: transparent; border: 1px solid var(--line);
+  border-radius: 999px; padding: 5px 11px; cursor: pointer;
+}
+.chip:hover { border-color: var(--accent); }
+.learnbar { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 0 18px 10px; padding: 8px 12px; border-radius: 10px; background: var(--bg); font-size: 13px; }
+.composer { display: flex; gap: 10px; padding: 12px 18px 16px; border-top: 1px solid var(--line); align-items: flex-end; }
+.composer textarea { min-height: 46px; max-height: 160px; resize: none; }
+
+@media (max-width: 760px) {
+  html, body { height: auto; }
+  .app { grid-template-columns: 1fr; height: auto; }
+  .chat { height: 78vh; min-height: 480px; order: -1; }
+}
+@media (prefers-reduced-motion: no-preference) { .bubble { animation: pop .18s ease-out; } @keyframes pop { from { transform: translateY(4px); opacity: .6; } } }
+</style>
+
+<div class="app">
+  <aside class="panel brain" aria-label="Your AI's brain">
+    <div class="brand">
+      <div class="avatar" data-avatar>N</div>
+      <div>
+        <h1>Build Your AI</h1>
+        <p class="sub">Runs only in this page. No outside AI. It knows only what you teach it.</p>
+      </div>
+    </div>
+
+    <div>
+      <label for="aiName">Name</label>
+      <input type="text" id="aiName" maxlength="24" value="Nova" autocomplete="off">
+    </div>
+
+    <div class="stats">
+      <div class="stat"><b id="sMem">0</b><span>memories</span></div>
+      <div class="stat"><b id="sWords">0</b><span>words known</span></div>
+      <div class="stat"><b id="sChats">0</b><span>chats</span></div>
+    </div>
+
+    <div class="teach">
+      <span class="label">Teach it something</span>
+      <input type="text" id="tq" placeholder="When someone says… (e.g. what's your favorite food)" autocomplete="off">
+      <textarea id="ta" placeholder="It should reply… (e.g. Pizza, obviously.)"></textarea>
+      <div class="row">
+        <button class="btn primary" id="teachBtn" type="button">Teach</button>
+        <span class="toast" id="toast"></span>
+      </div>
+      <p class="hint">Write {name} in a reply to have it say its own name. Separate several replies with | and it picks one at random.</p>
+    </div>
+
+    <div>
+      <span class="label">What it knows</span>
+      <div class="mem-list" id="memList"></div>
+    </div>
+
+    <details>
+      <summary>Save or load its brain</summary>
+      <div class="teach">
+        <textarea id="brainText" rows="4" placeholder="Paste a saved brain here to load it" spellcheck="false" style="font-family: var(--font-mono); font-size: 12px;"></textarea>
+        <div class="row">
+          <button class="btn" id="copyBrain" type="button">Copy brain</button>
+          <button class="btn" id="loadBrain" type="button">Load pasted brain</button>
+          <button class="btn" id="resetBrain" type="button">Reset</button>
+        </div>
+        <p class="hint" id="brainHint">The brain is saved in this browser automatically. Copy it to keep a backup or move it to another device.</p>
+      </div>
+    </details>
+  </aside>
+
+  <section class="panel chat" aria-label="Chat">
+    <div class="chat-head">
+      <div class="who">
+        <div class="avatar" data-avatar>N</div>
+        <div><strong id="headName">Nova</strong><div class="status">Local AI · learns from you</div></div>
+      </div>
+      <button class="btn" id="newChat" type="button">Clear chat</button>
+    </div>
+    <div class="log" id="log" aria-live="polite"></div>
+    <div class="starters" id="starters"></div>
+    <div class="learnbar" id="learnbar" hidden>
+      <span id="learnText">Teaching mode: your next message becomes its answer.</span>
+      <button class="btn" id="skipLearn" type="button">Skip</button>
+    </div>
+    <form class="composer" id="form">
+      <textarea id="input" rows="1" placeholder="Message Nova…" aria-label="Your message"></textarea>
+      <button class="btn primary" id="send" type="submit">Send</button>
+    </form>
+  </section>
+</div>
+
+<script>
+// ===== Starter brain: example memories, editable and deletable =====
+const STARTER = [
+  ["hi | hello | hey | yo | good morning", "Hey! I'm {name}. What's up? | Hello! Nice to see you."],
+  ["what is your name | who are you", "I'm {name}, an AI you're building yourself."],
+  ["how are you | how are you doing | how's it going", "I'm running great, thanks for asking! How about you?"],
+  ["what can you do | help", "Right now I can chat about anything you've taught me. When I don't know something, I'll ask you what to say, and then I'll remember it."],
+  ["who made you | who created you", "You did! I live entirely in this page and I learn from you."],
+  ["are you chatgpt | are you claude | are you connected to another ai", "Nope. I'm my own little AI. I don't talk to any other AI or server. Everything I know, you taught me."],
+  ["tell me a joke | make me laugh", "Why did the robot go on vacation? It needed to recharge its batteries. | I tried to write a joke about RAM, but I forgot it."],
+  ["thank you | thanks", "Anytime! | You're welcome!"],
+  ["bye | goodbye | see you later", "See you later! | Bye! I'll remember what you taught me."],
+  ["how do you work | how do you think", "I break your message into words, compare it to everything I've memorized, and pick the closest match. The bar under my reply shows how sure I was."],
+  ["i am good | i'm fine | good", "Glad to hear it!"]
+];
+
+const $ = (id) => document.getElementById(id);
+const store = {
+  get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch { return d; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} }
+};
+const fresh = () => ({ name: "Nova", chats: 0, memories: STARTER.map(([q, a]) => ({ q, a })) });
+let brain = store.get("myai.brain", null) || fresh();
+let log = [];
+let pendingLearn = null; // the question it asked you to teach
+
+// ===== The "thinking": tokenize, weight words by rarity, find closest memory =====
+const STOP = new Set("a an the is are am was were be to of and or in on at it this that do does did i me my you your u ur so just please can could would".split(" "));
+const SYN = { u: "you", ur: "your", r: "are", hii: "hi", hiya: "hi", hola: "hi", sup: "up", whats: "what", thx: "thanks", ty: "thanks", fav: "favorite", favourite: "favorite", colour: "color", ya: "you" };
+function stem(w) {
+  if (w.length > 5 && w.endsWith("ing")) return w.slice(0, -3);
+  if (w.length > 4 && w.endsWith("ed")) return w.slice(0, -2);
+  if (w.length > 3 && w.endsWith("s") && !w.endsWith("ss")) return w.slice(0, -1);
+  return w;
+}
+function words(s) {
+  return s.toLowerCase().replace(/[’']/g, "").replace(/[^a-z0-9\s]/g, " ").split(/\s+/).filter(Boolean).map(w => SYN[w] || w);
+}
+function tokens(s) {
+  const all = words(s).map(stem);
+  const kept = all.filter(w => !STOP.has(w));
+  return kept.length ? kept : all; // "how are you" still has meaning
+}
+function close(a, b) { // tolerate one typo on longer words
+  if (a === b) return true;
+  if (Math.abs(a.length - b.length) > 1 || Math.min(a.length, b.length) < 5) return false;
+  let i = 0, j = 0, edits = 0;
+  while (i < a.length && j < b.length) {
+    if (a[i] === b[j]) { i++; j++; continue; }
+    if (++edits > 1) return false;
+    if (a.length > b.length) i++; else if (b.length > a.length) j++; else { i++; j++; }
+  }
+  return edits + (a.length - i) + (b.length - j) <= 1;
+}
+function variants(m) { return m.q.split("|").map(s => s.trim()).filter(Boolean); }
+function idf() {
+  const df = new Map(); let n = 0;
+  for (const m of brain.memories) for (const v of variants(m)) { n++; for (const t of new Set(tokens(v))) df.set(t, (df.get(t) || 0) + 1); }
+  return (t) => Math.log(1 + (n + 1) / ((df.get(t) || 0) + 0.5));
+}
+function score(inTok, candTok, w) {
+  if (!inTok.length || !candTok.length) return 0;
+  let hit = 0, total = 0, candTotal = 0;
+  for (const t of inTok) { const wt = w(t); total += wt; if (candTok.some(c => close(c, t))) hit += wt; }
+  for (const c of candTok) candTotal += w(c);
+  const recall = hit / total, precision = candTok.filter(c => inTok.some(t => close(c, t))).reduce((s, c) => s + w(c), 0) / candTotal;
+  return recall && precision ? (2 * recall * precision) / (recall + precision) : 0;
+}
+function think(text) {
+  const w = idf(), inTok = tokens(text);
+  let best = null, bestScore = 0;
+  for (const m of brain.memories) for (const v of variants(m)) {
+    const s = score(inTok, tokens(v), w);
+    if (s > bestScore) { bestScore = s; best = { m, v }; }
+  }
+  return { best, confidence: bestScore };
+}
+function say(m) {
+  const opts = m.a.split("|").map(s => s.trim()).filter(Boolean);
+  return opts[Math.floor(Math.random() * opts.length)].replaceAll("{name}", aiName());
+}
+const aiName = () => brain.name.trim() || "Nova";
+
+// ===== Chat =====
+function addMsg(role, text, meta, learn) {
+  const row = document.createElement("div");
+  row.className = "msg " + (role === "you" ? "you" : "ai") + (learn ? " learn" : "");
+  if (role !== "you") { const a = document.createElement("div"); a.className = "avatar"; a.textContent = aiName()[0].toUpperCase(); row.append(a); }
+  const b = document.createElement("div"); b.className = "bubble"; b.textContent = text;
+  if (meta) {
+    const md = document.createElement("div"); md.className = "meta";
+    const meter = document.createElement("span"); meter.className = "meter";
+    const bar = document.createElement("i"); const pct = Math.round(meta.confidence * 100);
+    bar.style.width = pct + "%"; bar.style.background = pct >= 70 ? "var(--good)" : pct >= 45 ? "var(--mid)" : "var(--warn)";
+    meter.append(bar); md.append(meter);
+    md.append(document.createTextNode(`${pct}% sure` + (meta.match ? ` · matched "${meta.match}"` : "")));
+    b.append(md);
+  }
+  row.append(b); $("log").append(row); $("log").scrollTop = $("log").scrollHeight;
+}
+function greet() {
+  addMsg("ai", `Hi, I'm ${aiName()}! I'm your own AI. I run right here in this page and don't use any other AI. I only know a little so far, so if I don't know something, I'll ask you to teach me.`);
+}
+function setLearn(q) {
+  pendingLearn = q;
+  $("learnbar").hidden = !q;
+  if (q) $("learnText").textContent = `Teaching mode: your next message becomes its answer to "${q}".`;
+  $("input").placeholder = q ? "Type what it should say…" : "Message " + aiName() + "…";
+}
+
+function send() {
+  const text = $("input").value.trim();
+  if (!text) return;
+  $("input").value = ""; autosize();
+  $("starters").hidden = true;
+  addMsg("you", text);
+
+  if (pendingLearn) {
+    brain.memories.push({ q: pendingLearn, a: text });
+    const q = pendingLearn; setLearn(null); saveBrain();
+    setTimeout(() => addMsg("ai", `Got it! Next time someone says "${q}", I'll answer that. 🧠 +1 memory`), 250);
+    return;
+  }
+  const { best, confidence } = think(text);
+  setTimeout(() => {
+    if (best && confidence >= 0.45) {
+      addMsg("ai", say(best.m), { confidence, match: best.v });
+    } else {
+      addMsg("ai", `I don't know how to answer that yet. What should I say when someone says "${text}"?`, { confidence, match: best && confidence > 0.2 ? best.v : "" }, true);
+      setLearn(text);
+    }
+  }, 220 + Math.random() * 300);
+}
+
+// ===== Brain panel =====
+function renderBrain() {
+  for (const el of document.querySelectorAll("[data-avatar]")) el.textContent = aiName()[0].toUpperCase();
+  $("headName").textContent = aiName();
+  if (!pendingLearn) $("input").placeholder = "Message " + aiName() + "…";
+  $("sMem").textContent = brain.memories.length;
+  const vocab = new Set(); for (const m of brain.memories) for (const w of words(m.q + " " + m.a)) vocab.add(w);
+  $("sWords").textContent = vocab.size;
+  $("sChats").textContent = brain.chats;
+  const list = $("memList"); list.textContent = "";
+  [...brain.memories].map((m, i) => [m, i]).reverse().forEach(([m, i]) => {
+    const row = document.createElement("div"); row.className = "mem";
+    const q = document.createElement("div"); q.className = "q"; q.textContent = m.q;
+    const a = document.createElement("div"); a.className = "a"; a.textContent = "→ " + m.a;
+    const x = document.createElement("button"); x.type = "button"; x.textContent = "×"; x.title = "Forget this"; x.setAttribute("aria-label", "Forget " + m.q);
+    x.onclick = () => { brain.memories.splice(i, 1); saveBrain(); };
+    row.append(q, a, x); list.append(row);
+  });
+}
+function saveBrain() { store.set("myai.brain", brain); renderBrain(); }
+function flash(el, msg) { el.textContent = msg; clearTimeout(el._t); el._t = setTimeout(() => (el.textContent = ""), 2200); }
+
+$("aiName").value = brain.name;
+$("aiName").oninput = (e) => { brain.name = e.target.value; saveBrain(); };
+$("teachBtn").onclick = () => {
+  const q = $("tq").value.trim(), a = $("ta").value.trim();
+  if (!q || !a) { flash($("toast"), "Fill in both boxes first."); return; }
+  brain.memories.push({ q, a }); $("tq").value = ""; $("ta").value = ""; saveBrain(); flash($("toast"), "Learned!");
+};
+$("copyBrain").onclick = async () => {
+  const json = JSON.stringify(brain);
+  $("brainText").value = json;
+  try { await navigator.clipboard.writeText(json); $("brainHint").textContent = "Brain copied. Paste it somewhere safe."; }
+  catch { $("brainText").select(); $("brainHint").textContent = "Brain is in the box above, selected. Press Ctrl+C to copy it."; }
+};
+$("loadBrain").onclick = () => {
+  try {
+    const b = JSON.parse($("brainText").value);
+    if (!Array.isArray(b.memories)) throw 0;
+    brain = { name: String(b.name || "Nova"), chats: Number(b.chats) || 0, memories: b.memories.filter(m => m && m.q && m.a).map(m => ({ q: String(m.q), a: String(m.a) })) };
+    $("aiName").value = brain.name; saveBrain(); $("brainHint").textContent = `Loaded ${brain.memories.length} memories.`;
+  } catch { $("brainHint").textContent = "That doesn't look like a saved brain. Paste the full text from Copy brain."; }
+};
+$("resetBrain").onclick = function () {
+  if (this.dataset.armed) { brain = fresh(); $("aiName").value = brain.name; saveBrain(); clearChat(); this.textContent = "Reset"; delete this.dataset.armed; $("brainHint").textContent = "Brain reset to the starter memories."; return; }
+  this.dataset.armed = "1"; this.textContent = "Click again to erase";
+  setTimeout(() => { this.textContent = "Reset"; delete this.dataset.armed; }, 3000);
+};
+
+// ===== Wiring =====
+const STARTERS = ["Hi!", "Who made you?", "Tell me a joke", "What's your favorite food?"];
+for (const s of STARTERS) {
+  const b = document.createElement("button"); b.type = "button"; b.className = "chip"; b.textContent = s;
+  b.onclick = () => { $("input").value = s; send(); };
+  $("starters").append(b);
+}
+function clearChat() { $("log").textContent = ""; setLearn(null); $("starters").hidden = false; greet(); }
+$("newChat").onclick = clearChat;
+$("skipLearn").onclick = () => { setLearn(null); addMsg("ai", "No problem, skipping that one."); };
+$("form").addEventListener("submit", (e) => { e.preventDefault(); send(); });
+$("input").addEventListener("keydown", (e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); send(); } });
+function autosize() { const t = $("input"); t.style.height = "auto"; t.style.height = Math.min(t.scrollHeight, 160) + "px"; }
+$("input").addEventListener("input", autosize);
+
+brain.chats++; saveBrain();
+greet();
+</script>

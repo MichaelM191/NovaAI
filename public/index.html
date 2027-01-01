@@ -1,0 +1,2547 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Nova AI</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cdefs%3E%3CradialGradient id='g' cx='35%25' cy='30%25'%3E%3Cstop offset='0' stop-color='%23d6fbff'/%3E%3Cstop offset='.45' stop-color='%2353d8f5'/%3E%3Cstop offset='1' stop-color='%237a5cff'/%3E%3C/radialGradient%3E%3C/defs%3E%3Ccircle cx='16' cy='16' r='14' fill='url(%23g)'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: Claude-style shell. Collapsible left rail (chats + brain), centered reading column, floating composer. Dark "control room" palette: graphite base, cyan-to-violet energy accent. */
+:root {
+  --bg: #0a0c12;
+  --bg-2: #0f121a;
+  --panel: #141823;
+  --panel-2: #1a1f2d;
+  --line: #242a3a;
+  --line-2: #323a4f;
+  --ink: #e7ebf5;
+  --muted: #8a93a8;
+  --dim: #5d6579;
+  --cyan: #53d8f5;
+  --violet: #8b6bff;
+  --glow: linear-gradient(135deg, var(--cyan), var(--violet));
+  --good: #4fe0a5;
+  --mid: #f3b65b;
+  --bad: #ff7a7a;
+  --font-display: "Space Grotesk", "Segoe UI", system-ui, sans-serif;
+  --font-body: "Inter", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", Consolas, ui-monospace, monospace;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html, body { height: 100%; margin: 0; }
+body {
+  background: var(--bg); color: var(--ink); font: 15px/1.6 var(--font-body);
+  -webkit-font-smoothing: antialiased; overflow: hidden;
+}
+button { font: inherit; color: inherit; }
+button:focus-visible, input:focus-visible, textarea:focus-visible { outline: 2px solid var(--cyan); outline-offset: 2px; }
+::selection { background: rgba(83, 216, 245, .3); }
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-thumb { background: var(--line); border-radius: 10px; border: 3px solid transparent; background-clip: padding-box; }
+
+.shell { display: grid; grid-template-columns: 272px 1fr; height: 100%; transition: grid-template-columns .25s ease; }
+.shell.collapsed { grid-template-columns: 0 1fr; }
+
+/* ---------- Sidebar ---------- */
+.side {
+  background: var(--bg-2); border-right: 1px solid var(--line); display: flex; flex-direction: column;
+  min-width: 0; overflow: hidden; padding: 14px 10px 12px;
+}
+.logo { display: flex; align-items: center; gap: 10px; padding: 4px 8px 14px; }
+.logo b { font-family: var(--font-display); font-size: 19px; font-weight: 700; letter-spacing: .01em; white-space: nowrap; }
+.logo span { font-family: var(--font-mono); font-size: 10px; color: var(--cyan); border: 1px solid rgba(83,216,245,.35); border-radius: 5px; padding: 1px 5px; letter-spacing: .08em; }
+.orb {
+  width: 26px; height: 26px; border-radius: 50%; flex: none;
+  background: radial-gradient(circle at 35% 30%, #d6fbff 0%, var(--cyan) 42%, var(--violet) 100%);
+  box-shadow: 0 0 14px rgba(83,216,245,.45), inset 0 0 6px rgba(255,255,255,.4);
+}
+.orb.lg { width: 64px; height: 64px; box-shadow: 0 0 40px rgba(83,216,245,.35), 0 0 90px rgba(139,107,255,.25), inset 0 0 14px rgba(255,255,255,.35); }
+.orb.thinking { animation: pulse 1.1s ease-in-out infinite; }
+@keyframes pulse { 50% { transform: scale(.86); box-shadow: 0 0 24px rgba(139,107,255,.8); } }
+
+.navbtn {
+  display: flex; align-items: center; gap: 10px; width: 100%; padding: 9px 10px; border: 0; border-radius: 10px;
+  background: transparent; cursor: pointer; text-align: left; font-size: 14px; color: var(--ink); white-space: nowrap;
+}
+.navbtn:hover { background: var(--panel); }
+.navbtn.active { background: var(--panel-2); }
+.navbtn svg { width: 18px; height: 18px; flex: none; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.navbtn.new { border: 1px solid var(--line-2); margin-bottom: 4px; }
+.navbtn.new svg { stroke: var(--cyan); }
+.side-label { font: 500 11px var(--font-mono); letter-spacing: .1em; text-transform: uppercase; color: var(--dim); padding: 16px 10px 6px; }
+.chats { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 1px; min-height: 0; }
+.chat-item { position: relative; }
+.chat-item .navbtn { padding-right: 34px; }
+.chat-item .navbtn span { overflow: hidden; text-overflow: ellipsis; }
+.chat-item .del {
+  position: absolute; right: 6px; top: 50%; translate: 0 -50%; width: 24px; height: 24px; border: 0; border-radius: 6px;
+  background: transparent; color: var(--muted); cursor: pointer; opacity: 0; display: grid; place-items: center;
+}
+.chat-item:hover .del, .chat-item .del:focus-visible { opacity: 1; }
+.chat-item .del:hover { color: var(--bad); background: var(--panel); }
+.empty-chats { color: var(--dim); font-size: 13px; padding: 4px 10px; }
+.side-foot { border-top: 1px solid var(--line); padding-top: 10px; display: flex; flex-direction: column; gap: 2px; }
+.sync { display: flex; align-items: center; gap: 8px; font: 11px var(--font-mono); color: var(--dim); padding: 8px 10px 0; white-space: nowrap; }
+.sync i { width: 7px; height: 7px; border-radius: 50%; background: var(--dim); flex: none; }
+.sync.on i { background: var(--good); box-shadow: 0 0 8px var(--good); }
+.sync.off i { background: var(--mid); }
+
+/* ---------- Main ---------- */
+.main { position: relative; display: flex; flex-direction: column; min-width: 0; height: 100%; overflow: hidden; }
+.main::before { /* faint grid + glow, the "futuristic" layer */
+  content: ""; position: absolute; inset: 0; pointer-events: none; z-index: 0;
+  background:
+    radial-gradient(ellipse 60% 40% at 50% -10%, rgba(139,107,255,.13), transparent 70%),
+    radial-gradient(ellipse 40% 30% at 85% 110%, rgba(83,216,245,.07), transparent 70%),
+    linear-gradient(rgba(255,255,255,.025) 1px, transparent 1px) 0 0 / 44px 44px,
+    linear-gradient(90deg, rgba(255,255,255,.025) 1px, transparent 1px) 0 0 / 44px 44px;
+  mask-image: linear-gradient(to bottom, #000 0%, rgba(0,0,0,.4) 60%, transparent 100%);
+}
+.main > * { position: relative; z-index: 1; }
+.topbar { display: flex; align-items: center; gap: 8px; height: 54px; padding: 0 14px; flex: none; }
+.iconbtn { width: 36px; height: 36px; border-radius: 9px; border: 0; background: transparent; cursor: pointer; display: grid; place-items: center; color: var(--muted); }
+.iconbtn:hover { background: var(--panel); color: var(--ink); }
+.iconbtn svg { width: 19px; height: 19px; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.topbar .title { font-size: 14px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.view { flex: 1; display: flex; flex-direction: column; min-height: 0; }
+.scroll { flex: 1; overflow-y: auto; min-height: 0; }
+.col { width: 100%; max-width: 760px; margin: 0 auto; padding: 0 24px; }
+
+/* Empty / welcome state */
+.welcome { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 22px; padding: 24px; text-align: center; }
+.welcome h1 { font-family: var(--font-display); font-weight: 600; font-size: clamp(28px, 4.2vw, 40px); line-height: 1.15; margin: 0; letter-spacing: -.01em; text-wrap: balance; }
+.welcome h1 em { font-style: normal; background: var(--glow); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.welcome p { color: var(--muted); margin: -8px 0 0; max-width: 46ch; }
+.welcome .composer-wrap { width: 100%; max-width: 700px; padding: 0; }
+.chips { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+.chip {
+  border: 1px solid var(--line-2); background: rgba(20,24,35,.7); border-radius: 999px; padding: 7px 14px;
+  font-size: 13px; color: var(--ink); cursor: pointer; backdrop-filter: blur(6px);
+}
+.chip:hover { border-color: var(--cyan); color: #fff; }
+
+/* Messages */
+.thread { display: flex; flex-direction: column; gap: 26px; padding: 18px 0 32px; }
+.m-you-wrap { align-self: flex-end; max-width: 82%; display: flex; flex-direction: column; align-items: flex-end; gap: 4px; min-width: 0; }
+.m-you-wrap .m-you { max-width: 100%; }
+.stamp { display: block; font: 10.5px var(--font-mono); color: var(--dim); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.m-ai .body > .stamp { margin-top: 6px; }
+.m-you-wrap .stamp { padding-right: 6px; }
+.m-you { align-self: flex-end; max-width: 82%; background: var(--panel-2); border: 1px solid var(--line); border-radius: 18px 18px 4px 18px; padding: 10px 16px; white-space: pre-wrap; overflow-wrap: anywhere; }
+.m-ai { display: grid; grid-template-columns: 26px 1fr; gap: 14px; align-items: start; }
+.m-ai .orb { margin-top: 1px; }
+.m-ai .body { min-width: 0; white-space: pre-wrap; overflow-wrap: anywhere; padding-top: 1px; }
+.m-ai.learn .body { border-left: 2px solid var(--mid); padding-left: 12px; }
+.meta { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin-top: 8px; font: 11px var(--font-mono); color: var(--dim); white-space: normal; }
+.meter { width: 56px; height: 4px; border-radius: 4px; background: var(--line); overflow: hidden; }
+.meter i { display: block; height: 100%; border-radius: 4px; }
+.live { width: 7px; height: 7px; border-radius: 50%; background: var(--good); box-shadow: 0 0 8px var(--good); margin-left: auto; animation: breathe 2.4s ease-in-out infinite; }
+.live.off { background: var(--dim); box-shadow: none; animation: none; }
+@keyframes breathe { 50% { opacity: .35; } }
+.mind-head { display: flex; align-items: center; gap: 20px; }
+.col.wide { max-width: 980px; }
+.guide-preview { margin: 0; max-height: 260px; overflow: auto; padding: 12px 14px; border-radius: 12px; background: var(--bg-2); border: 1px solid var(--line); font: 12px/1.6 var(--font-mono); color: var(--ink); white-space: pre-wrap; overflow-wrap: anywhere; }
+.guide-preview .gnote { color: var(--dim); } .guide-preview .gsec { color: var(--cyan); font-weight: 600; }
+.thought-box { margin-bottom: 8px; white-space: normal; }
+.thought-box summary { cursor: pointer; font: 12px var(--font-mono); color: var(--muted); list-style: none; display: inline-flex; align-items: center; gap: 6px; }
+.thought-box summary::before { content: "▸"; color: var(--violet); transition: transform .15s; }
+.thought-box[open] summary::before { transform: rotate(90deg); }
+.thought-box summary::-webkit-details-marker { display: none; }
+.thought-text { margin-top: 8px; padding: 10px 12px; border-left: 2px solid rgba(139,107,255,.5); color: var(--muted); font-size: 13.5px; line-height: 1.6; white-space: pre-wrap; max-height: 320px; overflow: auto; }
+.thinking-live { font: 12px var(--font-mono); color: var(--violet); margin-bottom: 6px; }
+.thought-live { color: var(--dim); font-size: 13px; font-style: italic; white-space: pre-wrap; max-height: 140px; overflow: hidden; -webkit-mask-image: linear-gradient(to bottom, transparent, #000 40%); mask-image: linear-gradient(to bottom, transparent, #000 40%); }
+.web-brain { display: flex; flex-direction: column; gap: 10px; padding: 14px; border-radius: 12px; background: var(--bg-2); border: 1px solid var(--line); }
+.progress { height: 8px; border-radius: 8px; background: var(--line); overflow: hidden; }
+.progress i { display: block; height: 100%; width: 0; background: var(--glow); transition: width .3s; }
+.ollama-alt summary { cursor: pointer; font-size: 13px; color: var(--muted); }
+.ollama-alt[open] summary { margin-bottom: 10px; }
+.ollama-alt { display: flex; flex-direction: column; gap: 10px; }
+.nn-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.nn-stats div { background: var(--bg-2); border-radius: 10px; padding: 10px 12px; }
+.nn-stats b { display: block; font-family: var(--font-display); font-size: 20px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.nn-stats span { font-size: 11.5px; color: var(--muted); }
+.spark { width: 100%; height: 50px; display: block; }
+.nn-out { margin: 0; padding: 12px 14px; border-radius: 12px; background: var(--bg-2); border: 1px dashed rgba(139,107,255,.5); font-style: italic; color: var(--ink); }
+.llm-status { font: 12.5px var(--font-mono); color: var(--muted); display: flex; align-items: center; gap: 8px; }
+.llm-status i { width: 8px; height: 8px; border-radius: 50%; background: var(--dim); flex: none; }
+.llm-status.ok i { background: var(--good); box-shadow: 0 0 8px var(--good); }
+.llm-status.off i { background: var(--mid); }
+.llm-steps { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 6px; font-size: 13.5px; color: var(--muted); }
+.llm-steps a { color: var(--cyan); }
+.llm-steps code { font-family: var(--font-mono); color: var(--cyan); background: var(--bg-2); padding: 1px 6px; border-radius: 5px; }
+select.input { appearance: auto; }
+.t-own .tag, .t-own .msg { color: #9bf0ff; } .t-llm .tag, .t-llm .msg { color: #b9a8ff; }
+.format { font-size: 13px; color: var(--muted); background: var(--bg-2); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; }
+.format pre { margin: 10px 0 0; font: 12.5px/1.6 var(--font-mono); color: var(--ink); white-space: pre-wrap; }
+.custom-card { border-color: rgba(139,107,255,.45); box-shadow: 0 0 30px rgba(139,107,255,.08); }
+.docs { display: flex; flex-direction: column; gap: 8px; }
+.doc { display: grid; grid-template-columns: auto 1fr auto; gap: 12px; align-items: center; background: var(--bg-2); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; }
+.doc .ic { width: 34px; height: 34px; border-radius: 9px; background: var(--panel-2); display: grid; place-items: center; font: 600 10px var(--font-mono); color: var(--violet); }
+.doc .nm { font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.doc .sz { font: 11px var(--font-mono); color: var(--dim); }
+.doc button { border: 0; background: transparent; color: var(--dim); cursor: pointer; border-radius: 7px; padding: 4px 8px; font-size: 12.5px; }
+.doc button:hover { color: var(--bad); background: var(--panel-2); }
+.logo span.custom { color: var(--violet); border-color: rgba(139,107,255,.5); }
+.term { border-radius: 14px; overflow: hidden; border: 1px solid #222a3a; background: #06080d; box-shadow: 0 20px 50px rgba(0,0,0,.45); }
+.term-bar { display: flex; align-items: center; gap: 12px; padding: 9px 12px; background: #0f131c; border-bottom: 1px solid #1d2433; flex-wrap: wrap; }
+.dots3 { display: inline-flex; gap: 6px; } .dots3 i { width: 10px; height: 10px; border-radius: 50%; background: #ff5f57; } .dots3 i:nth-child(2) { background: #febc2e; } .dots3 i:nth-child(3) { background: #28c840; }
+.term-title { font: 12px var(--font-mono); color: #8a93a8; flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.term-opt { font: 11.5px var(--font-mono); color: #8a93a8; display: flex; align-items: center; gap: 5px; cursor: pointer; }
+.term-opt input { accent-color: var(--cyan); margin: 0; }
+.term-btn { font: 11.5px var(--font-mono); color: #c9d1e3; background: #161c28; border: 1px solid #262f42; border-radius: 6px; padding: 3px 9px; cursor: pointer; }
+.term-btn:hover { border-color: var(--cyan); }
+.term-out { height: 420px; overflow: auto; padding: 10px 0; font: 12.5px/1.6 var(--font-mono); color: #c9d1e3; }
+.term-out .ln { display: grid; grid-template-columns: 92px 54px 1fr; gap: 10px; padding: 0 14px; white-space: pre-wrap; overflow-wrap: anywhere; }
+.term-out .ln:hover { background: rgba(255,255,255,.03); }
+.term-out .ts { color: #4d566b; font-variant-numeric: tabular-nums; }
+.term-out .tag { font-weight: 500; }
+.term-out .data { grid-column: 3; color: #5f6b85; font-size: 11.5px; max-height: 3.2em; overflow: hidden; }
+.t-req .tag, .t-req .msg { color: #53d8f5; } .t-res .tag { color: #4fe0a5; } .t-res .msg { color: #b8f5da; }
+.t-mem .tag, .t-mem .msg { color: #c7a6ff; } .t-file .tag { color: #f3b65b; } .t-file .msg { color: #f5d9a8; }
+.t-queue .tag { color: #7aa2ff; } .t-think .tag { color: #ff9ad5; } .t-think .msg { color: #ffd6ec; font-style: italic; }
+.t-match .tag, .t-match .msg { color: #ffe36e; } .t-warn .tag, .t-warn .msg { color: #f3b65b; } .t-err .tag, .t-err .msg { color: #ff7a7a; }
+.term-out .caret { display: inline-block; width: 8px; height: 14px; background: var(--cyan); vertical-align: middle; margin-left: 14px; animation: breathe .9s infinite; }
+.term-foot { font: 11px var(--font-mono); color: #4d566b; padding: 6px 14px; border-top: 1px solid #161c28; }
+@media (max-width: 820px) { .term-out { height: 360px; font-size: 11.5px; } .term-out .ln { grid-template-columns: 76px 1fr; gap: 8px; padding: 0 10px; } .term-out .ts { white-space: nowrap; font-size: 10.5px; } .term-out .tag { display: none; } .term-out .data { grid-column: 2; } }
+.live-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+.onair { display: inline-flex; align-items: center; gap: 7px; font: 600 11px var(--font-mono); letter-spacing: .14em; color: var(--bad); border: 1px solid rgba(255,122,122,.4); border-radius: 6px; padding: 5px 9px; }
+.onair i { width: 7px; height: 7px; border-radius: 50%; background: var(--bad); box-shadow: 0 0 8px var(--bad); animation: breathe 1.2s infinite; }
+.onair.paused { color: var(--dim); border-color: var(--line-2); } .onair.paused i { background: var(--dim); box-shadow: none; animation: none; }
+.screen {
+  position: relative; display: grid; grid-template-columns: 240px 1fr; gap: 22px; padding: 20px; border-radius: 18px; overflow: hidden;
+  background: linear-gradient(160deg, #0d1220, #111628 60%, #15112a); border: 1px solid rgba(83,216,245,.3);
+  box-shadow: 0 0 0 1px rgba(139,107,255,.08), 0 20px 60px rgba(0,0,0,.45), inset 0 0 60px rgba(83,216,245,.05);
+}
+.screen::after { /* scanlines */
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: repeating-linear-gradient(to bottom, rgba(255,255,255,.025) 0 1px, transparent 1px 3px);
+}
+.screen.flash { animation: flash .5s ease-out; }
+@keyframes flash { from { box-shadow: 0 0 0 1px rgba(83,216,245,.6), 0 0 50px rgba(83,216,245,.35); } }
+.screen-media { aspect-ratio: 1; max-width: 100%; border-radius: 12px; background: var(--panel-2); display: grid; place-items: center; overflow: hidden; border: 1px solid var(--line); }
+.screen-media img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.screen-media span { font-size: 64px; line-height: 1; background: var(--glow); -webkit-background-clip: text; background-clip: text; color: transparent; font-family: var(--font-display); font-weight: 700; }
+.screen-body { min-width: 0; display: flex; flex-direction: column; gap: 10px; }
+.screen-meta { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; font: 11px var(--font-mono); color: var(--dim); }
+.screen-meta time { margin-left: auto; }
+.src { font: 600 10px var(--font-mono); letter-spacing: .1em; text-transform: uppercase; border-radius: 5px; padding: 2px 7px; border: 1px solid currentColor; }
+.src.wikipedia { color: var(--cyan); } .src.dictionary { color: #c7a6ff; } .src.trivia { color: var(--mid); }
+.src.fun, .src.jokes, .src.advice, .src.fun-facts { color: var(--good); } .src.web-search { color: var(--bad); }
+.brain .screen-title { font-family: var(--font-display); font-size: 26px; font-weight: 600; margin: 0; line-height: 1.2; text-wrap: balance; overflow-wrap: anywhere; letter-spacing: 0; text-transform: none; color: var(--ink); }
+.screen-text { margin: 0; font-size: 15.5px; line-height: 1.65; color: var(--ink); min-height: 5em; overflow-wrap: anywhere; }
+.screen-text .cursor { display: inline-block; width: 8px; height: 1.05em; background: var(--cyan); vertical-align: text-bottom; margin-left: 2px; animation: breathe .8s infinite; }
+.screen-link { color: var(--cyan); font-size: 13px; text-decoration: none; align-self: flex-start; }
+.screen-link:hover { text-decoration: underline; }
+.stream { display: flex; flex-direction: column; border: 1px solid var(--line); border-radius: 14px; overflow: hidden; background: var(--panel); }
+.srow { display: grid; grid-template-columns: 54px 96px 1fr; gap: 12px; align-items: baseline; padding: 9px 14px; border: 0; border-bottom: 1px solid var(--line); background: transparent; text-align: left; cursor: pointer; font: inherit; color: var(--ink); width: 100%; }
+.srow:last-child { border-bottom: 0; }
+.srow:hover, .srow.sel { background: var(--panel-2); }
+.srow time { font: 11px var(--font-mono); color: var(--dim); font-variant-numeric: tabular-nums; }
+.srow .t { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13.5px; }
+.srow .t b { font-weight: 600; } .srow .t span { color: var(--muted); }
+.srow.fresh { animation: pop .4s ease-out; }
+.chip.on { border-color: var(--cyan); color: #fff; background: rgba(83,216,245,.12); }
+@media (max-width: 820px) {
+  .screen { grid-template-columns: 1fr; } .screen-media { max-width: 200px; }
+  .srow { grid-template-columns: 46px 1fr; } .srow .src { display: none; }
+}
+.turbo {
+  display: flex; align-items: center; gap: 16px; padding: 18px 20px; border-radius: 16px; cursor: pointer;
+  background: var(--panel); border: 1px solid var(--line); transition: border-color .3s, box-shadow .3s, background .3s;
+}
+.turbo:hover { border-color: var(--line-2); }
+.turbo.on { border-color: rgba(83,216,245,.6); background: linear-gradient(135deg, rgba(83,216,245,.10), rgba(139,107,255,.12)); box-shadow: 0 0 30px rgba(83,216,245,.15), inset 0 0 30px rgba(139,107,255,.06); }
+.turbo-icon { width: 42px; height: 42px; border-radius: 12px; display: grid; place-items: center; font-size: 20px; background: var(--panel-2); flex: none; filter: grayscale(1); opacity: .6; transition: all .3s; }
+.turbo.on .turbo-icon { background: var(--glow); filter: none; opacity: 1; box-shadow: 0 0 18px rgba(83,216,245,.5); animation: zap 1.2s ease-in-out infinite; }
+@keyframes zap { 50% { transform: scale(1.08); } }
+.turbo-text { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.turbo-text b { font-family: var(--font-display); font-size: 17px; font-weight: 600; }
+.turbo-text span { color: var(--muted); font-size: 13px; }
+.turbo input { appearance: none; width: 52px; height: 30px; border-radius: 999px; background: var(--line-2); position: relative; cursor: pointer; flex: none; transition: background .2s; margin: 0; }
+.turbo input::after { content: ""; position: absolute; top: 4px; left: 4px; width: 22px; height: 22px; border-radius: 50%; background: var(--ink); transition: transform .2s; }
+.turbo input:checked { background: var(--glow); }
+.turbo input:checked::after { transform: translateX(22px); background: #0a0c12; }
+.chips a.chip { text-decoration: none; }
+.chip.new { border-color: rgba(83,216,245,.5); animation: pop .4s ease-out; }
+.orb.alive.turbo-on { animation: pulse .55s ease-in-out infinite; }
+.orb.alive { animation: float 5s ease-in-out infinite; }
+.orb.alive.busy { animation: pulse 1.1s ease-in-out infinite; }
+@keyframes float { 50% { transform: translateY(-4px) scale(1.03); } }
+.chips.left { justify-content: flex-start; }
+.chips .chip.static { cursor: default; }
+.journal { display: flex; flex-direction: column; border-left: 1px solid var(--line-2); margin-left: 6px; }
+.thought { position: relative; padding: 0 0 18px 20px; }
+.thought::before { content: ""; position: absolute; left: -4px; top: 8px; width: 7px; height: 7px; border-radius: 50%; background: var(--violet); box-shadow: 0 0 8px rgba(139,107,255,.7); }
+.thought:first-child::before { background: var(--cyan); box-shadow: 0 0 10px var(--cyan); }
+.thought time { font: 11px var(--font-mono); color: var(--dim); display: block; }
+.thought p { margin: 2px 0 0; color: var(--ink); }
+.meta.web a { color: var(--cyan); text-decoration: none; border-bottom: 1px solid rgba(83,216,245,.3); }
+.meta.web a:hover { border-color: var(--cyan); }
+.webtag { font-size: 9.5px; letter-spacing: .12em; color: var(--violet); border: 1px solid rgba(139,107,255,.45); border-radius: 4px; padding: 0 5px; }
+.webacts { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; white-space: normal; }
+.webacts button { border: 1px solid var(--line-2); background: var(--panel); border-radius: 8px; padding: 4px 10px; font-size: 12.5px; cursor: pointer; color: var(--muted); }
+.webacts button:hover { color: var(--ink); border-color: var(--cyan); }
+.webacts .saved { font: 11px var(--font-mono); color: var(--good); }
+.switch { display: flex; align-items: center; justify-content: space-between; gap: 16px; cursor: pointer; }
+.switch input { appearance: none; width: 42px; height: 24px; border-radius: 999px; background: var(--line-2); position: relative; cursor: pointer; flex: none; transition: background .2s; margin: 0; }
+.switch input::after { content: ""; position: absolute; top: 3px; left: 3px; width: 18px; height: 18px; border-radius: 50%; background: var(--ink); transition: transform .2s; }
+.switch input:checked { background: var(--glow); }
+.switch input:checked::after { transform: translateX(18px); background: #0a0c12; }
+.dots { display: inline-flex; gap: 5px; padding-top: 9px; }
+.dots i { width: 6px; height: 6px; border-radius: 50%; background: var(--cyan); animation: blink 1.2s infinite; }
+.dots i:nth-child(2) { animation-delay: .15s; background: #70b8fa; } .dots i:nth-child(3) { animation-delay: .3s; background: var(--violet); }
+@keyframes blink { 0%, 80%, 100% { opacity: .25; transform: translateY(0); } 40% { opacity: 1; transform: translateY(-3px); } }
+
+/* Composer */
+.composer-wrap { padding: 0 24px 18px; flex: none; }
+.composer {
+  max-width: 760px; margin: 0 auto; background: var(--panel); border: 1px solid var(--line-2); border-radius: 20px;
+  padding: 12px 12px 10px 18px; box-shadow: 0 10px 40px rgba(0,0,0,.35);
+  transition: border-color .2s, box-shadow .2s;
+}
+.composer:focus-within { border-color: rgba(83,216,245,.55); box-shadow: 0 10px 40px rgba(0,0,0,.35), 0 0 0 4px rgba(83,216,245,.08); }
+.composer textarea {
+  width: 100%; resize: none; border: 0; outline: 0; background: transparent; color: var(--ink);
+  font: 15px/1.5 var(--font-body); min-height: 26px; max-height: 200px; padding: 2px 0;
+}
+.composer textarea::placeholder { color: var(--dim); }
+.composer-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 6px; }
+.mode { font: 11px var(--font-mono); color: var(--dim); letter-spacing: .04em; display: flex; align-items: center; gap: 8px; min-width: 0; }
+.mode.teaching { color: var(--mid); }
+.mode button { border: 1px solid var(--line-2); background: transparent; border-radius: 6px; padding: 1px 8px; cursor: pointer; font: inherit; color: var(--muted); }
+.mode button:hover { color: var(--ink); }
+.send {
+  width: 36px; height: 36px; border-radius: 11px; border: 0; cursor: pointer; flex: none; display: grid; place-items: center;
+  background: var(--glow); color: #0a0c12; box-shadow: 0 0 18px rgba(83,216,245,.35);
+}
+.send:disabled { background: var(--line-2); color: var(--dim); box-shadow: none; cursor: default; }
+.send svg { width: 18px; height: 18px; stroke: currentColor; fill: none; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.fine { text-align: center; font-size: 11.5px; color: var(--dim); margin-top: 8px; }
+
+/* Brain view */
+.brain { padding: 8px 0 48px; display: flex; flex-direction: column; gap: 28px; }
+.brain h2 { font-family: var(--font-display); font-size: 28px; font-weight: 600; margin: 0; letter-spacing: -.01em; }
+.brain h3 { font: 500 11px var(--font-mono); letter-spacing: .12em; text-transform: uppercase; color: var(--muted); margin: 0 0 10px; }
+.brain .lead { color: var(--muted); margin: 6px 0 0; }
+.stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+.stat { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; }
+.stat b { display: block; font-family: var(--font-display); font-size: 26px; font-weight: 600; font-variant-numeric: tabular-nums; line-height: 1.1; }
+.stat span { font-size: 12px; color: var(--muted); }
+.field { display: flex; flex-direction: column; gap: 6px; }
+.field label { font-size: 13px; color: var(--muted); }
+.input {
+  width: 100%; background: var(--bg-2); border: 1px solid var(--line-2); color: var(--ink); border-radius: 11px;
+  padding: 10px 13px; font: 14px var(--font-body);
+}
+textarea.input { resize: vertical; min-height: 70px; }
+.card { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 18px; display: flex; flex-direction: column; gap: 12px; }
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.btn { border: 1px solid var(--line-2); background: var(--panel-2); border-radius: 10px; padding: 8px 14px; cursor: pointer; font-size: 13.5px; font-weight: 500; }
+.btn:hover { border-color: var(--muted); }
+.btn.primary { background: var(--glow); color: #0a0c12; border: 0; }
+.btn.danger:hover { border-color: var(--bad); color: var(--bad); }
+.toast { font-size: 13px; color: var(--good); }
+.hint { font-size: 12.5px; color: var(--dim); margin: 0; }
+.hint code { font-family: var(--font-mono); color: var(--cyan); font-size: 12px; }
+.mems { display: flex; flex-direction: column; gap: 8px; }
+.mem { display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; }
+.mem .q { font-weight: 500; overflow-wrap: anywhere; }
+.mem .a { color: var(--muted); font-size: 14px; overflow-wrap: anywhere; }
+.mem .acts { grid-row: 1 / span 2; grid-column: 2; display: flex; gap: 2px; align-self: center; }
+.mem .acts button { border: 0; background: transparent; color: var(--dim); cursor: pointer; border-radius: 7px; padding: 4px 8px; font-size: 12.5px; }
+.mem .acts button:hover { background: var(--panel-2); color: var(--ink); }
+.mem .acts button.x:hover { color: var(--bad); }
+.mem.editing { border-color: rgba(83,216,245,.5); }
+.none { color: var(--dim); font-size: 14px; }
+
+.scrim { display: none; }
+@media (max-width: 820px) {
+  .shell, .shell.collapsed { grid-template-columns: 1fr; }
+  .side { position: fixed; inset: 0 auto 0 0; width: 280px; z-index: 20; transform: translateX(-100%); transition: transform .25s ease; }
+  .shell.open .side { transform: none; }
+  .shell.open .scrim { display: block; position: fixed; inset: 0; background: rgba(0,0,0,.55); z-index: 15; }
+  .col { padding: 0 16px; } .composer-wrap { padding: 0 12px 12px; }
+  .stats { grid-template-columns: repeat(2, 1fr); } .grid2 { grid-template-columns: 1fr; }
+  .m-you { max-width: 90%; }
+}
+@media (prefers-reduced-motion: reduce) { *, *::before { animation: none !important; transition: none !important; } }
+</style>
+</head>
+<body>
+<div class="shell" id="shell">
+  <aside class="side" aria-label="Sidebar">
+    <div class="logo"><div class="orb"></div><b id="logoName">Nova</b><span>LOCAL</span></div>
+    <button class="navbtn new" id="newChat" type="button">
+      <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>New chat
+    </button>
+    <button class="navbtn" id="openBrain" type="button">
+      <svg viewBox="0 0 24 24"><path d="M9 4a3 3 0 0 0-3 3v.2A3 3 0 0 0 4 10a3 3 0 0 0 1 2.2A3 3 0 0 0 6 17a3 3 0 0 0 3 3h0a3 3 0 0 0 3-3V7a3 3 0 0 0-3-3z"/><path d="M15 4a3 3 0 0 1 3 3v.2A3 3 0 0 1 20 10a3 3 0 0 1-1 2.2A3 3 0 0 1 18 17a3 3 0 0 1-3 3h0a3 3 0 0 1-3-3"/></svg>Brain
+    </button>
+    <button class="navbtn" id="openMind" type="button">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/></svg>Mind<span class="live" id="liveDot" title="Teaching itself"></span>
+    </button>
+    <button class="navbtn" id="openLive" type="button">
+      <svg viewBox="0 0 24 24"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>Live view
+    </button>
+    <div class="side-label">Chats</div>
+    <div class="chats" id="chatList"></div>
+    <div class="side-foot">
+      <div class="sync" id="sync"><i></i><span>Connecting…</span></div>
+    </div>
+  </aside>
+  <div class="scrim" id="scrim"></div>
+
+  <main class="main">
+    <div class="topbar">
+      <button class="iconbtn" id="toggleSide" type="button" aria-label="Toggle sidebar">
+        <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M9 4v16"/></svg>
+      </button>
+      <div class="title" id="topTitle"></div>
+    </div>
+
+    <!-- Chat view -->
+    <section class="view" id="chatView">
+      <div class="welcome" id="welcome">
+        <div class="orb lg" id="bigOrb"></div>
+        <h1 id="greet">Good evening. I'm <em>Nova</em>.</h1>
+        <p>Your own AI, running on your machine. I learn from you as we talk, and I can look things up on the web.</p>
+        <div class="composer-wrap" id="slotWelcome"></div>
+        <div class="chips" id="chips"></div>
+      </div>
+      <div class="scroll" id="scroll" hidden>
+        <div class="col"><div class="thread" id="thread"></div></div>
+      </div>
+      <div id="slotBottom"></div>
+    </section>
+
+    <!-- Brain view -->
+    <section class="view" id="brainView" hidden>
+      <div class="scroll"><div class="col"><div class="brain">
+        <div>
+          <h2>Brain</h2>
+          <p class="lead">Everything your AI knows lives here. Nothing leaves your computer.</p>
+        </div>
+
+        <label class="turbo" for="mainOn" id="mainCard">
+          <span class="turbo-icon" aria-hidden="true">🧠</span>
+          <span class="turbo-text">
+            <b>Use Nova's brain</b>
+            <span id="mainSub">On: it answers from everything it knows, its research and the web.</span>
+          </span>
+          <input type="checkbox" id="mainOn" role="switch">
+        </label>
+
+        <label class="card switch" for="thinkOn" style="flex-direction: row;">
+          <span>
+            <span style="display:block; font-weight:500;">Think before answering</span>
+            <span class="hint">With real thinking on, the model reasons step by step before it replies (slower, smarter). With it off, the regular brain shows how it worked out each answer. Either way, tap "Thought for…" above a reply to see it.</span>
+          </span>
+          <input type="checkbox" id="thinkOn" role="switch">
+        </label>
+
+        <div class="card llm-card">
+          <div class="row" style="justify-content: space-between;">
+            <h3 style="margin: 0;">Real thinking (offline AI model)</h3>
+            <label class="switch" for="llmOn" style="gap: 10px;"><span class="hint">Use it</span><input type="checkbox" id="llmOn" role="switch"></label>
+          </div>
+          <p class="hint" style="margin-top: -4px;">Lets Nova actually understand and think, using a free open model that runs 100% on this computer with no internet. Nova still gives it its own memories, research, feelings and your chat, so it talks as Nova. With the brain switched off, it acts out your custom brain file instead.</p>
+          <div class="web-brain">
+            <b>Runs in this browser on your graphics card</b>
+            <span class="hint">No install, nothing blocked by Windows. The brain file downloads once, then works with the internet off. It's never connected to any other AI.</span>
+            <div class="row">
+              <select class="input" id="webModel" style="flex: 1; min-width: 200px; padding: 8px 10px;"></select>
+              <button class="btn primary" id="webStart" type="button">Download &amp; start</button>
+            </div>
+            <div class="progress" id="webBarWrap" hidden><i id="webBar"></i></div>
+            <div class="llm-status" id="webStatus"><i></i><span>Not started</span></div>
+          </div>
+          <details class="ollama-alt">
+            <summary>Or use Ollama instead</summary>
+            <div class="llm-status" id="llmStatus">Checking…</div>
+            <div class="row" id="llmPickRow" hidden>
+              <label for="llmModel" class="hint" style="margin: 0;">Model</label>
+              <select class="input" id="llmModel" style="max-width: 260px; padding: 7px 10px;"></select>
+              <button class="btn" id="llmRefresh" type="button">Refresh</button>
+              <button class="btn" id="llmUseOllama" type="button">Use Ollama</button>
+            </div>
+            <ol class="llm-steps" id="llmSetup" hidden>
+              <li>Install <b>Ollama</b> from <a href="https://ollama.com/download" target="_blank" rel="noopener noreferrer">ollama.com/download</a>. On this laptop, Windows Smart App Control currently blocks parts of it.</li>
+              <li>Run <code>ollama pull qwen3:4b-instruct</code> in PowerShell.</li>
+              <li>Click <button class="btn" id="llmRecheck" type="button" style="padding: 2px 10px;">Check again</button></li>
+            </ol>
+          </details>
+        </div>
+
+        <div class="card guide-card">
+          <div class="row" style="justify-content: space-between;">
+            <h3 style="margin: 0;">Nova's guidelines</h3>
+            <button class="btn" id="guideReload" type="button">Reload</button>
+          </div>
+          <p class="hint" style="margin-top: -4px;">The rules Nova's thinking brain follows. They live in a file you can edit: <code>C:\Dev\NovaAI\guidelines.txt</code>. Open it in Notepad, add your own rules, save, and they apply on the next message.</p>
+          <pre class="guide-preview" id="guidePreview">Loading…</pre>
+        </div>
+
+        <div class="card custom-card" id="customCard" hidden>
+          <h3>Your custom brain</h3>
+          <p class="hint" style="margin-top: -4px;">The main brain is off, so it only uses what you add here. Paste notes, a story, a school chapter, facts, anything, then ask it questions in a chat. You can also teach it question-and-answer pairs below.</p>
+          <div class="field">
+            <label for="docName">Name (optional)</label>
+            <input class="input" id="docName" placeholder="Science notes" autocomplete="off" maxlength="60">
+          </div>
+          <div class="field">
+            <label for="docText">Paste text</label>
+            <textarea class="input" id="docText" rows="7" placeholder="Paste anything here. It will read it and answer questions from it."></textarea>
+          </div>
+          <div class="row">
+            <button class="btn primary" id="addDoc" type="button">Add to custom brain</button>
+            <label class="btn" for="docFile" style="margin: 0;">Upload a file</label>
+            <input type="file" id="docFile" accept=".txt,.md,.csv,.json,text/plain" multiple hidden>
+            <span class="toast" id="docToast"></span>
+          </div>
+          <p class="hint">Files: <code>.txt</code>, <code>.md</code>, <code>.csv</code>, or a brain <code>.json</code> made with Download brain (its memories get added).</p>
+          <div class="format">
+            <b>Exact replies:</b> put a line like <code>hi -&gt; no</code>, or <code>Q: hi</code> with <code>A: no</code> on the next line. Everything else is read as facts, one per sentence.
+<pre>hi -&gt; no
+what's your name -&gt; I'm Nova | Call me Nova
+Q: how are you
+A: Never better.
+
+Max is my dog.
+Max is 3 years old.</pre>
+          </div>
+          <div class="docs" id="docs"></div>
+        </div>
+
+        <div class="card teach-card">
+          <h3>Teach it something</h3>
+          <p class="hint" style="margin-top: -4px;" id="teachWhere">Give it a question and the answer it should say. It saves to the brain that's switched on.</p>
+          <div class="field">
+            <label for="tq">When someone says</label>
+            <input class="input" id="tq" placeholder="what's your favorite food | what do you like to eat" autocomplete="off">
+          </div>
+          <div class="field">
+            <label for="ta">It replies</label>
+            <textarea class="input" id="ta" rows="5" placeholder="Pizza, obviously. | Anything with cheese."></textarea>
+          </div>
+          <div class="row"><button class="btn primary" id="teachBtn" type="button">Teach</button><span class="toast" id="toast"></span></div>
+          <p class="hint">Use <code>|</code> to give several ways of asking, or several replies to pick from at random. Write <code>{name}</code> to have it say its own name.</p>
+        </div>
+
+        <div class="stats">
+          <div class="stat"><b id="sMem">0</b><span>memories</span></div>
+          <div class="stat"><b id="sWords">0</b><span>words known</span></div>
+          <div class="stat"><b id="sChats">0</b><span>chats</span></div>
+          <div class="stat"><b id="sLearned">0</b><span>learned from you</span></div>
+        </div>
+
+        <div class="card">
+          <h3>Identity</h3>
+          <div class="field">
+            <label for="aiName">Name</label>
+            <input class="input" id="aiName" maxlength="24" autocomplete="off">
+          </div>
+          <label class="switch" for="webOn">
+            <span>
+              <span style="display:block; font-weight:500;">Use the web</span>
+              <span class="hint">When it doesn't know something, it looks it up on DuckDuckGo and Wikipedia. You can also type <code>search …</code> to always look something up.</span>
+            </span>
+            <input type="checkbox" id="webOn" role="switch">
+          </label>
+          <label class="switch" for="selfOn">
+            <span>
+              <span style="display:block; font-weight:500;">Teach itself</span>
+              <span class="hint">While the server runs, it follows its curiosity and studies a new topic every minute. It also keeps what it looks up for you.</span>
+            </span>
+            <input type="checkbox" id="selfOn" role="switch">
+          </label>
+        </div>
+
+        <div>
+          <div class="row" style="justify-content: space-between; margin-bottom: 10px;">
+            <h3 style="margin: 0;" id="memHead">Memories</h3>
+            <input class="input" id="memSearch" placeholder="Search memories" style="max-width: 240px; padding: 7px 12px;" autocomplete="off">
+          </div>
+          <div class="mems" id="mems"></div>
+        </div>
+
+        <div class="card">
+          <h3>Backup</h3>
+          <div class="row">
+            <button class="btn" id="exportBrain" type="button">Download brain</button>
+            <label class="btn" for="importFile" style="margin: 0;">Load brain file</label>
+            <input type="file" id="importFile" accept=".json,application/json" hidden>
+            <button class="btn danger" id="resetBrain" type="button">Reset to starter</button>
+          </div>
+          <p class="hint" id="brainHint">The brain saves automatically on the computer hosting this app. Download it to move it to another computer.</p>
+        </div>
+      </div></div></div>
+    </section>
+    <!-- Live view: what it is reading right now -->
+    <section class="view" id="liveView" hidden>
+      <div class="scroll"><div class="col wide"><div class="brain">
+        <div class="live-head">
+          <div>
+            <h2>Live view</h2>
+            <p class="lead" id="liveStatus">Connecting…</p>
+          </div>
+          <div class="row">
+            <span class="onair" id="onAir"><i></i>LIVE</span>
+            <button class="btn" id="livePause" type="button">Pause</button>
+          </div>
+        </div>
+        <div class="screen" id="screen">
+          <div class="screen-media" id="scrMedia"><span id="scrIcon">◎</span></div>
+          <div class="screen-body">
+            <div class="screen-meta"><span class="src" id="scrSource">Waiting</span><span id="scrFrom"></span><time id="scrTime"></time></div>
+            <h3 class="screen-title" id="scrTitle">Waiting for the first thing it reads…</h3>
+            <p class="screen-text" id="scrText">Turn on Non-stop research on the Mind page, or ask it something in a chat, and its output will stream here.</p>
+            <a class="screen-link" id="scrLink" target="_blank" rel="noopener noreferrer" hidden>Open the source ↗</a>
+          </div>
+        </div>
+        <div class="term" id="term">
+          <div class="term-bar">
+            <span class="dots3"><i></i><i></i><i></i></span>
+            <span class="term-title">nova@localhost: live code output</span>
+            <label class="term-opt" for="rawOn"><input type="checkbox" id="rawOn" checked> raw data</label>
+            <button class="term-btn" id="termPause" type="button">Pause</button>
+            <button class="term-btn" id="termClear" type="button">Clear</button>
+          </div>
+          <div class="term-out" id="termOut" role="log" aria-live="off"></div>
+          <div class="term-foot" id="termFoot">waiting for output…</div>
+        </div>
+        <div>
+          <div class="row" style="justify-content: space-between; margin-bottom: 10px;">
+            <h3 style="margin: 0;">Output stream</h3>
+            <div class="chips" id="liveFilters"></div>
+          </div>
+          <div class="stream" id="stream"></div>
+        </div>
+      </div></div></div>
+    </section>
+
+    <!-- Mind view -->
+    <section class="view" id="mindView" hidden>
+      <div class="scroll"><div class="col"><div class="brain">
+        <div class="mind-head">
+          <div class="orb lg alive" id="mindOrb"></div>
+          <div>
+            <h2 id="mindTitle">Nova's mind</h2>
+            <p class="lead" id="mindStatus">Waking up…</p>
+          </div>
+        </div>
+        <label class="turbo" for="turboOn" id="turboCard">
+          <span class="turbo-icon" aria-hidden="true">⚡</span>
+          <span class="turbo-text">
+            <b>Non-stop research</b>
+            <span id="turboSub">Learns continuously from every source at once, as fast as each one allows.</span>
+          </span>
+          <input type="checkbox" id="turboOn" role="switch">
+        </label>
+        <div class="stats">
+          <div class="stat"><b id="mAge">–</b><span>alive for</span></div>
+          <div class="stat"><b id="mTotal">0</b><span>taught itself</span></div>
+          <div class="stat"><b id="mToday">0</b><span>learned last minute</span></div>
+          <div class="stat"><b id="mBrain">0</b><span>total memories</span></div>
+        </div>
+        <div class="card nn-card">
+          <div class="row" style="justify-content: space-between;">
+            <h3 style="margin: 0;">Its own neural network</h3>
+            <label class="switch" for="ownOn" style="gap: 10px;"><span class="hint">Train</span><input type="checkbox" id="ownOn" role="switch"></label>
+          </div>
+          <p class="hint" style="margin-top: -4px;">Built from scratch, 100% Nova's. Version 2: knows 10,000 words, reads 8 words at a time, 384 neurons, about 4.7 million numbers it tunes itself by reading everything it learned. The error below is measured on sentences it has never trained on. It starts out babbling and slowly gets better.</p>
+          <div class="nn-stats">
+            <div><b id="nnSteps">0</b><span>training steps</span></div>
+            <div><b id="nnLoss">–</b><span>error (lower = smarter)</span></div>
+            <div><b id="nnVocab">0</b><span>words it knows</span></div>
+          </div>
+          <svg class="spark" id="nnSpark" viewBox="0 0 300 50" preserveAspectRatio="none" role="img" aria-label="Error over time"></svg>
+          <div class="row">
+            <input class="input" id="nnSeed" placeholder="Start its thought with… (optional)" style="flex: 1; min-width: 160px;" autocomplete="off">
+            <button class="btn primary" id="nnThink" type="button">Think out loud</button>
+          </div>
+          <p class="nn-out" id="nnOut" hidden></p>
+        </div>
+        <div>
+          <h3>Where it learned from</h3>
+          <div class="chips left" id="mSources"></div>
+          <p class="hint" style="margin-top: 10px;">Everything it teaches itself is also written to readable <code>.txt</code> files, one per day, in the <code>knowledge</code> folder next to <code>start.bat</code>.</p>
+        </div>
+        <div class="card">
+          <h3>Give it something to study</h3>
+          <div class="row">
+            <input class="input" id="studyTopic" placeholder="Sharks, the Roman Empire, guitars…" style="flex: 1; min-width: 180px;" autocomplete="off">
+            <button class="btn primary" id="studyBtn" type="button">Study now</button>
+          </div>
+          <p class="hint" id="studyHint">It reads about the topic, remembers it, then gets curious about related things.</p>
+        </div>
+        <div>
+          <h3>Just learned</h3>
+          <div class="chips left" id="mRecent"></div>
+        </div>
+        <div>
+          <h3 id="queueLabel">Curious about next</h3>
+          <div class="chips left" id="mQueue"></div>
+        </div>
+        <div>
+          <h3>Thought journal</h3>
+          <div class="journal" id="journal"></div>
+        </div>
+      </div></div></div>
+    </section>
+  </main>
+</div>
+
+<template id="composerTpl">
+  <form class="composer" id="composer">
+    <textarea id="input" rows="1" placeholder="Message Nova" aria-label="Your message"></textarea>
+    <div class="composer-row">
+      <div class="mode" id="mode">Local brain · pattern matching</div>
+      <button class="send" id="send" type="submit" aria-label="Send" disabled>
+        <svg viewBox="0 0 24 24"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
+      </button>
+    </div>
+  </form>
+</template>
+
+<script>
+// ================= Starter brain =================
+const STARTER = [
+  ["hi | hello | hey | yo | good morning | good evening", "Hey! I'm {name}. What's up? | Hello! Nice to see you."],
+  ["what is your name | who are you", "I'm {name}, an AI you're building yourself."],
+  ["how are you | how are you doing | how's it going", "Running great, thanks for asking! How about you?"],
+  ["what can you do | help", "I can chat about anything you've taught me. When I don't know something, I'll ask you what to say, and I'll remember it."],
+  ["who made you | who created you", "You did! I run on your own computer and I learn from you."],
+  ["are you chatgpt | are you claude | are you connected to another ai", "Nope. I'm my own AI. I don't talk to any other AI or online service. Everything I know, you taught me."],
+  ["tell me a joke | make me laugh", "Why did the robot go on vacation? It needed to recharge its batteries. | I tried to write a joke about RAM, but I forgot it."],
+  ["thank you | thanks", "Anytime! | You're welcome!"],
+  ["bye | goodbye | see you later", "See you later! | Bye! I'll remember what you taught me."],
+  ["how do you work | how do you think", "I break your message into words, weigh the rare ones more, compare it to everything I've memorized, and pick the closest match. The bar under my reply shows how sure I was."],
+  ["i am good | i'm fine | good", "Glad to hear it!"]
+];
+const freshBrain = () => ({ name: "Nova", learned: 0, memories: STARTER.map(([q, a]) => ({ q, a })) });
+
+// ================= Storage: server first, browser as fallback =================
+const local = {
+  get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} }
+};
+let online = false, loadFailed = false; // loadFailed: never save over the real brain after a failed start
+async function load(name) {
+  try {
+    const r = await fetch("/api/" + name, { cache: "no-store" });
+    if (!r.ok) throw 0;
+    online = true;
+    return await r.json();
+  } catch { online = false; return local.get("nova." + name); }
+}
+const timers = {};
+function persist(name, value) {
+  if (loadFailed) return; // started without the real brain; saving now would overwrite it
+  local.set("nova." + name, value);
+  clearTimeout(timers[name]);
+  timers[name] = setTimeout(async () => {
+    try {
+      const r = await fetch("/api/" + name, { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(value) });
+      online = r.ok;
+    } catch { online = false; }
+    renderSync();
+  }, 300);
+}
+
+// ================= Thinking =================
+const STOP = new Set("a an the is are am was were be to of and or in on at it this that do does did i me my you your so just please can could would".split(" "));
+const SYN = { u: "you", ur: "your", r: "are", hii: "hi", hiya: "hi", hola: "hi", sup: "up", whats: "what", thx: "thanks", ty: "thanks", fav: "favorite", favourite: "favorite", colour: "color", wassup: "up", wazzup: "up", whatsup: "up" };
+function stem(w) {
+  if (w.length > 5 && w.endsWith("ing")) return w.slice(0, -3);
+  if (w.length > 4 && w.endsWith("ed")) return w.slice(0, -2);
+  if (w.length > 3 && w.endsWith("s") && !w.endsWith("ss")) return w.slice(0, -1);
+  return w;
+}
+function words(s) { return s.toLowerCase().replace(/[’']/g, "").replace(/[^a-z0-9\s]/g, " ").split(/\s+/).filter(Boolean).map(w => SYN[w] || w); }
+function tokens(s) { const all = words(s).map(stem); const kept = all.filter(w => !STOP.has(w)); return kept.length ? kept : all; }
+function close(a, b) {
+  if (a === b) return true;
+  if (Math.abs(a.length - b.length) > 1 || Math.min(a.length, b.length) < 6) return false; // short words: think≠thank, phone≠iphone
+  let i = 0, j = 0, e = 0;
+  while (i < a.length && j < b.length) {
+    if (a[i] === b[j]) { i++; j++; continue; }
+    if (++e > 1) return false;
+    if (a.length > b.length) i++; else if (b.length > a.length) j++; else { i++; j++; }
+  }
+  return e + (a.length - i) + (b.length - j) <= 1;
+}
+const variants = (m) => m.q.split("|").map(s => s.trim()).filter(Boolean);
+const tokCache = new WeakMap(); // memory -> [[variant, tokens], ...], so big brains stay fast
+function memTokens(m) {
+  let c = tokCache.get(m);
+  if (!c || c.q !== m.q) { c = { q: m.q, list: variants(m).map(v => [v, tokens(v)]) }; tokCache.set(m, c); }
+  return c.list;
+}
+// ----- Main brain on/off. When off, it only uses your custom brain (what you paste, upload or teach) -----
+const mainOn = () => brain.useMain !== false;
+function custom() { const c = (brain.custom = brain.custom || {}); c.memories = c.memories || []; c.docs = c.docs || []; return c; }
+const activeMems = () => (mainOn() ? brain.memories : custom().memories);
+const allMemories = () => (mainOn() ? brain.memories : custom().memories.concat(custom().docs.flatMap(d => d.qa || [])));
+const QWORDS = new Set("what who whom whose which where when why how tell about explain describe define meaning mean means say says said know anything something give list name many much does have has had there any some called get got kind type sort way names named".split(" "));
+const docCache = new WeakMap();
+function docChunks(d) {
+  let c = docCache.get(d);
+  if (!c || c.len !== d.text.length) {
+    const sents = d.text.replace(/\r/g, "").split(/(?<=[.!?])\s+|\n{2,}|\n(?=\s*[-*•\d#])|\n/).map(s => s.trim()).filter(s => s.length > 2);
+    c = { len: d.text.length, chunks: sents.map((s, i) => ({ text: s, more: sents[i + 1] || "", tk: tokens(s) })) };
+    docCache.set(d, c);
+  }
+  return c.chunks;
+}
+function docSearch(text) {
+  const docs = custom().docs; if (!docs.length) return null;
+  const qt = [...new Set(words(text).filter(w => !QWORDS.has(w) && !STOP.has(w)).map(stem))];
+  if (!qt.length) return null;
+  const all = docs.flatMap(d => docChunks(d).map(ch => [d, ch]));
+  const df = new Map(); for (const [, ch] of all) for (const t of new Set(ch.tk)) df.set(t, (df.get(t) || 0) + 1);
+  const w = (t) => Math.log(1 + (all.length + 1) / ((df.get(t) || 0) + 0.5));
+  const total = qt.reduce((s, t) => s + w(t), 0);
+  let best = null, bestScore = 0;
+  for (const [d, ch] of all) {
+    const hit = qt.filter(t => ch.tk.some(c => close(c, t))).reduce((s, t) => s + w(t), 0);
+    const sc = hit / total + Math.min(ch.tk.length, 25) * 0.0005; // tiny nudge toward fuller sentences on ties
+    if (sc > bestScore) { bestScore = sc; best = { doc: d, ch }; }
+  }
+  if (!best) return null;
+  let answer = best.ch.text;
+  if (answer.length < 50 && best.ch.more) answer += " " + best.ch.more; // short line? include the next one for context
+  return { score: Math.min(1, bestScore), text: answer, doc: best.doc.name };
+}
+function customReply(c, text, t, finish) {
+  const rule = ruleReply(c, text);
+  if (rule) { t.remove(); addAi(c, { text: pick(rule.r), conf: 1, match: `you said "${rule.r.word}" ${rule.said} times` }); return finish(); }
+  const math = calc(text);
+  if (math != null) { t.remove(); addAi(c, { text: math, conf: 1, match: "calculator" }); return finish(); }
+  const { best, conf } = think(text);
+  const doc = docSearch(text);
+  t.remove();
+  if (best && conf >= 0.45 && conf >= (doc ? doc.score : 0)) { addAi(c, { text: pick(best.m), conf, match: best.v + " · custom brain" }); return finish(); }
+  if (doc && doc.score >= 0.5) { addAi(c, { text: doc.text, conf: doc.score, match: `from "${doc.doc}"` }); return finish(); }
+  const fallback = custom().docs.flatMap(d => d.qa || []).find(m => m.q.trim() === "*");
+  if (fallback) { addAi(c, { text: pick(fallback), conf: Math.max(conf, doc ? doc.score : 0), match: "no match · your * reply" }); return finish(); }
+  addAi(c, { text: `That isn't in my custom brain yet. What should I say when someone says "${text}"? (Or add more text on the Brain page.)`, conf: Math.max(conf, doc ? doc.score : 0), learn: true });
+  c.pending = text; finish();
+}
+const memCount = () => (mainOn() ? brain.memories.length + (mind ? mind.total : 0) : custom().memories.length).toLocaleString();
+function weigher() {
+  const df = new Map(); let n = 0;
+  for (const m of allMemories()) for (const [, tk] of memTokens(m)) { n++; for (const t of new Set(tk)) df.set(t, (df.get(t) || 0) + 1); }
+  const f = (t) => Math.log(1 + (n + 1) / ((df.get(t) || 0) + 0.5));
+  f.df = df;
+  return f;
+}
+function score(inTok, cand, w) {
+  if (!inTok.length || !cand.length) return 0;
+  let hit = 0, tot = 0, ctot = 0, chit = 0;
+  for (const t of inTok) { tot += w(t); if (cand.some(c => close(c, t))) hit += w(t); }
+  for (const c of cand) { ctot += w(c); if (inTok.some(t => close(c, t))) chit += w(c); }
+  const r = hit / tot, p = chit / ctot;
+  return r && p ? (2 * r * p) / (r + p) : 0;
+}
+function think(text) {
+  const nameRx = new RegExp("\\b" + aiName().toLowerCase().replace(/[^a-z0-9]/g, "") + "\\b", "gi");
+  const stripped = text.replace(nameRx, " ").trim();
+  if (stripped) text = stripped;
+  const w = weigher(), inTok = tokens(text);
+  const qLen = words(text).length;
+  const qWords = words(text).join(" ");
+  let bestExact = false;
+  let best = null, conf = 0;
+  let bestTk = [];
+  for (const m of allMemories()) for (const [v, tk] of memTokens(m)) {
+    if ((m.doubt || 0) >= 2) continue;                          // you told it this was wrong twice: ignore it
+    const s = score(inTok, tk, w) * (m.doubt ? 0.75 : 1);       // told once: trust it less
+    const tie = best && Math.abs(s - conf) < 1e-9;
+    if (s > conf + 1e-9 || (tie && !bestExact && (words(v).join(" ") === qWords || Math.abs(words(v).length - qLen) < Math.abs(words(best.v).length - qLen)))) { conf = s; best = { m, v }; bestTk = tk; bestExact = words(v).join(" ") === qWords; }
+  }
+  if (best && conf < 0.85) {
+    const known = (t) => w.df.has(t) || [...w.df.keys()].some(k => close(k, t));
+    const unknown = inTok.filter(t => !known(t));                         // "favorite pokemon": never seen "pokemon"
+    const top = [...inTok].sort((a, b) => w(b) - w(a))[0];                 // the most telling word in the question
+    const topMissing = top && !bestTk.some(c => close(c, top));
+    if ((unknown.length && conf < 0.62) || (topMissing && conf < 0.6)) return { best, conf: Math.min(conf, 0.3), rejected: true };
+  }
+  return { best, conf };
+}
+const aiName = () => (brain.name || "").trim() || "Nova";
+function fill(s) {
+  const now = new Date(), u = brain.user || {};
+  return s.replaceAll("{name}", aiName())
+    .replaceAll("{user}", u.name || "friend")
+    .replaceAll("{time}", "It's " + now.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }) + ".")
+    .replaceAll("{date}", "Today is " + now.toLocaleDateString([], { weekday: "long", month: "long", day: "numeric", year: "numeric" }) + ".")
+    .replaceAll("{year}", "It's " + now.getFullYear() + ".");
+}
+function pick(m) { const o = m.a.split("|").map(s => s.trim()).filter(Boolean); return fill(o[Math.floor(Math.random() * o.length)]); }
+
+// ================= Remembering facts about you =================
+function personal(text) {
+  const t = text.trim().replace(/[.!]+$/, ""), u = (brain.user = brain.user || { likes: [], favorites: {} });
+  u.likes = u.likes || []; u.favorites = u.favorites || {};
+  const cap = (s) => s.trim().replace(/\b\w/g, c => c.toUpperCase());
+  let m;
+  if ((m = t.match(/^(?:my name is|my name's|call me|i am called|i'm called)\s+([a-z][a-z' -]{0,30})$/i))) {
+    u.name = cap(m[1]); saveBrain(); return `Nice to meet you, ${u.name}! I'll remember your name.`;
+  }
+  if ((m = t.match(/^(?:i am|i'm|im)\s+(\d{1,3})(?:\s*(?:years old|yrs old|yo))?$/i))) {
+    u.age = Number(m[1]); saveBrain(); return `Got it, you're ${u.age}. I'll remember that.`;
+  }
+  if ((m = t.match(/^my (?:favorite|favourite|fav) ([a-z ]{2,30}?) is (.{1,60})$/i))) {
+    u.favorites[m[1].toLowerCase().trim()] = m[2].trim(); saveBrain(); return `Cool! Your favorite ${m[1].trim()} is ${m[2].trim()}. Saved to my memory.`;
+  }
+  if ((m = t.match(/^i (?:really )?(?:like|love|enjoy) (.{2,60})$/i)) && !/^(you|it|that|this)$/i.test(m[1].trim())) {
+    const thing = m[1].trim(); if (!u.likes.some(l => l.toLowerCase() === thing.toLowerCase())) u.likes.push(thing);
+    saveBrain(); return `Nice, you like ${thing}! I'll remember that.`;
+  }
+  if (/^(?:what(?:'s| is) my name|who am i|do you know my name)\??$/i.test(t)) return u.name ? `Your name is ${u.name}!` : "You haven't told me your name yet. Say 'my name is ...'";
+  if (/^(?:how old am i|what(?:'s| is) my age)\??$/i.test(t)) return u.age ? `You told me you're ${u.age}.` : "You haven't told me your age yet.";
+  if ((m = t.match(/^what(?:'s| is) my (?:favorite|favourite|fav) ([a-z ]{2,30}?)\??$/i))) {
+    const v = u.favorites[m[1].toLowerCase().trim()]; return v ? `Your favorite ${m[1].trim()} is ${v}!` : `You haven't told me your favorite ${m[1].trim()} yet.`;
+  }
+  if (/^(?:what do i like|what are my hobbies|what (?:things )?do i love)\??$/i.test(t)) return u.likes.length ? `You like ${listify(u.likes)}.` : "You haven't told me what you like yet. Say 'I like ...'";
+  if (/^(?:what do you know about me|tell me about me|what do you remember about me)\??$/i.test(t)) {
+    const bits = [];
+    if (u.name) bits.push(`your name is ${u.name}`);
+    if (u.age) bits.push(`you're ${u.age}`);
+    if (u.likes.length) bits.push(`you like ${listify(u.likes)}`);
+    for (const [k, v] of Object.entries(u.favorites)) bits.push(`your favorite ${k} is ${v}`);
+    return bits.length ? `Here's what I know: ${listify(bits)}.` : "Not much yet! Tell me your name, your age, or things you like.";
+  }
+  return null;
+}
+function listify(a) { return a.length < 2 ? a.join("") : a.slice(0, -1).join(", ") + " and " + a[a.length - 1]; }
+
+// ================= State =================
+let brain = freshBrain();
+let chats = [];          // [{id, title, created, pending, messages:[{role, text, conf, match, learn}]}]
+let current = null;      // chat id, or null for a fresh welcome screen
+let view = "chat";
+let busy = false;
+let mind = null;        // live status of its self-learning, from the server
+
+let packMems = null;     // the big knowledge pack, once loaded
+const $ = (id) => document.getElementById(id);
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+const chat = () => chats.find(c => c.id === current) || null;
+
+// ================= Composer (moves between welcome and bottom) =================
+$("slotWelcome").append($("composerTpl").content.cloneNode(true));
+const composer = $("composer"), input = $("input"), sendBtn = $("send");
+function placeComposer() {
+  const empty = !chat() || !chat().messages.length;
+  $("welcome").hidden = !empty; $("scroll").hidden = empty;
+  if (empty) $("slotWelcome").append(composer);
+  else { const wrap = $("slotBottom"); if (!wrap.firstChild) { const d = document.createElement("div"); d.className = "composer-wrap"; wrap.append(d); } wrap.firstChild.append(composer); }
+}
+function autosize() { input.style.height = "auto"; input.style.height = Math.min(input.scrollHeight, 200) + "px"; sendBtn.disabled = !input.value.trim() || busy; }
+input.addEventListener("input", autosize);
+input.addEventListener("keydown", (e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); send(); } });
+composer.addEventListener("submit", (e) => { e.preventDefault(); send(); });
+
+function renderMode() {
+  const c = chat(), m = $("mode"); m.textContent = "";
+  if (c && c.pending) {
+    m.className = "mode teaching";
+    const s = document.createElement("span"); s.textContent = "Teaching mode · your next message becomes its answer";
+    const b = document.createElement("button"); b.type = "button"; b.textContent = "Skip";
+    b.onclick = () => { c.pending = null; addAi(c, { text: "No problem, skipping that one." }); saveChats(); renderMode(); };
+    m.append(s, b);
+    input.placeholder = "Type what " + aiName() + " should say…";
+  } else {
+    m.className = "mode"; m.textContent = (webState === "loading" ? webMsg + " · " : llmOn() ? "Thinking with " + (WEB_MODELS.find(x => x.id === brain.llm.model)?.name || brain.llm.model) + " · " : "") + (mainOn() ? "Local brain · " + memCount() + " memories" + (brain.web !== false ? " · web on" : "") : "Custom brain only · " + custom().docs.length + " text" + (custom().docs.length === 1 ? "" : "s") + " · " + custom().memories.length + " memories");
+    input.placeholder = "Message " + aiName();
+  }
+}
+
+// ================= Rendering =================
+function meterColor(p) { return p >= 70 ? "var(--good)" : p >= 45 ? "var(--mid)" : "var(--bad)"; }
+// Time label for a message: "3:42 PM" today, "Nov 25, 3:42 PM" on other days
+function stampText(at) {
+  const d = new Date(at), now = new Date();
+  const time = d.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+  return d.toDateString() === now.toDateString() ? time : d.toLocaleDateString([], { month: "short", day: "numeric" }) + ", " + time;
+}
+function stampEl(at) { const s = document.createElement("time"); s.className = "stamp"; s.dateTime = new Date(at).toISOString(); s.textContent = stampText(at); s.title = new Date(at).toLocaleString(); return s; }
+function msgEl(m) {
+  if (m.role === "you") {
+    const wrap = document.createElement("div"); wrap.className = "m-you-wrap";
+    const d = document.createElement("div"); d.className = "m-you"; d.textContent = m.text;
+    wrap.append(d); if (m.at) wrap.append(stampEl(m.at));
+    return wrap;
+  }
+  const row = document.createElement("div"); row.className = "m-ai" + (m.learn ? " learn" : "");
+  const orb = document.createElement("div"); orb.className = "orb";
+  const body = document.createElement("div"); body.className = "body"; body.textContent = m.text;
+  if (m.thought) { // how it thought, folded away above the answer
+    const d = document.createElement("details"); d.className = "thought-box";
+    const s = document.createElement("summary");
+    const secs = m.thoughtMs ? m.thoughtMs / 1000 : 0;
+    s.textContent = m.thoughtKind === "steps" ? `How I worked it out${m.thoughtMs ? ` · ${m.thoughtMs < 1000 ? m.thoughtMs + " ms" : secs.toFixed(1) + "s"}` : ""}` : `Thought for ${secs ? (secs < 10 ? secs.toFixed(1) : Math.round(secs)) + "s" : "a moment"}`;
+    const tx = document.createElement("div"); tx.className = "thought-text"; tx.textContent = m.thought;
+    d.append(s, tx); body.prepend(d);
+  }
+  if (m.conf != null) {
+    const meta = document.createElement("div"); meta.className = "meta";
+    const pct = Math.round(m.conf * 100);
+    const meter = document.createElement("span"); meter.className = "meter";
+    const bar = document.createElement("i"); bar.style.width = pct + "%"; bar.style.background = meterColor(pct);
+    meter.append(bar);
+    const t = document.createElement("span"); t.textContent = pct + "% sure" + (m.match ? ` · matched "${m.match}"` : "");
+    meta.append(meter, t); body.append(meta);
+  }
+  if (m.source) {
+    const meta = document.createElement("div"); meta.className = "meta web";
+    const tag = document.createElement("span"); tag.className = "webtag"; tag.textContent = "WEB";
+    meta.append(tag);
+    if (/^https:\/\//.test(m.source.url)) {
+      const a = document.createElement("a"); a.href = m.source.url; a.target = "_blank"; a.rel = "noopener noreferrer"; a.textContent = m.source.title;
+      meta.append(a);
+    } else meta.append(document.createTextNode(m.source.title));
+    body.append(meta);
+    if (m.ask) {
+      const acts = document.createElement("div"); acts.className = "webacts";
+      if (m.saved) {
+        const s = document.createElement("span"); s.className = "saved"; s.textContent = m.saved === "self" ? "✓ Learned this on its own" : "✓ Saved to brain"; acts.append(s);
+        if (m.saved === "self") {
+          const own = document.createElement("button"); own.type = "button"; own.textContent = "Teach a better answer";
+          own.onclick = () => { const c = chat(); if (!c) return; const i = brain.memories.findIndex(x => x.auto && x.q === m.ask && x.a === m.text); if (i >= 0) brain.memories.splice(i, 1); c.pending = m.ask; saveBrain(); saveChats(); renderMode(); input.focus(); };
+          acts.append(own);
+        }
+      } else {
+        const keep = document.createElement("button"); keep.type = "button"; keep.textContent = "Remember this";
+        keep.onclick = () => {
+          brain.memories.push({ q: m.ask, a: m.text }); brain.learned = (brain.learned || 0) + 1; m.saved = true;
+          saveBrain(); saveChats(); row.replaceWith(msgEl(m));
+        };
+        const own = document.createElement("button"); own.type = "button"; own.textContent = "Teach my own answer";
+        own.onclick = () => { const c = chat(); if (!c) return; c.pending = m.ask; saveChats(); renderMode(); input.focus(); };
+        acts.append(keep, own);
+      }
+      body.append(acts);
+    }
+  }
+  if (m.at) body.append(stampEl(m.at));
+  row.append(orb, body); return row;
+}
+function renderThread() {
+  const th = $("thread"); th.textContent = "";
+  const c = chat();
+  if (c) for (const m of c.messages) th.append(msgEl(m));
+  placeComposer(); renderMode(); scrollDown();
+}
+function scrollDown() { const s = $("scroll"); s.scrollTop = s.scrollHeight; }
+function greeting() { const h = new Date().getHours(); return h < 5 ? "Up late" : h < 12 ? "Good morning" : h < 18 ? "Good afternoon" : "Good evening"; }
+function renderIdentity() {
+  const n = aiName();
+  $("logoName").textContent = n;
+  document.title = n + " AI";
+  const g = $("greet"); g.textContent = greeting() + ". I'm ";
+  const em = document.createElement("em"); em.textContent = n; g.append(em, document.createTextNode("."));
+  renderMode();
+}
+function renderChats() {
+  const list = $("chatList"); list.textContent = "";
+  if (!chats.length) { const d = document.createElement("div"); d.className = "empty-chats"; d.textContent = "No chats yet"; list.append(d); }
+  for (const c of [...chats].sort((a, b) => b.updated - a.updated)) {
+    const item = document.createElement("div"); item.className = "chat-item";
+    const b = document.createElement("button"); b.type = "button"; b.className = "navbtn" + (c.id === current && view === "chat" ? " active" : "");
+    const s = document.createElement("span"); s.textContent = c.title; b.append(s);
+    b.onclick = () => openChat(c.id);
+    const x = document.createElement("button"); x.type = "button"; x.className = "del"; x.textContent = "×"; x.setAttribute("aria-label", "Delete chat " + c.title);
+    x.onclick = (e) => { e.stopPropagation(); chats = chats.filter(k => k.id !== c.id); if (current === c.id) current = null; saveChats(); renderChats(); renderThread(); setTitle(); };
+    item.append(b, x); list.append(item);
+  }
+  $("openBrain").classList.toggle("active", view === "brain");
+}
+function renderSync() {
+  const s = $("sync"); s.className = "sync " + (online ? "on" : "off");
+  s.lastChild.textContent = loadFailed ? "Couldn't load your brain · reload the page" : online ? "Saved on host computer" : "Host offline · saving in browser";
+}
+function setTitle() { $("topTitle").textContent = view === "brain" ? "Brain" : view === "mind" ? "Mind" : view === "live" ? "Live view" : (chat() ? chat().title : ""); }
+
+// ================= Chat flow =================
+// ---- How the regular brain worked out its answer (shown when real thinking is off) ----
+function topMatches(text, n) {
+  const w = weigher(), inTok = tokens(text), out = [];
+  for (const m of allMemories()) {
+    if ((m.doubt || 0) >= 2) continue;
+    let best = 0, bv = "";
+    for (const [v, tk] of memTokens(m)) { const s = score(inTok, tk, w); if (s > best) { best = s; bv = v; } }
+    if (best > 0.15) out.push([bv, best]);
+  }
+  return out.sort((a, b) => b[1] - a[1]).slice(0, n);
+}
+function startTrace(c, text, original, prev) {
+  const lines = [];
+  const said = original || text;
+  if (original && original !== text) lines.push(`You said: "${said}". That's a follow-up to "${prev}", so I read it as: "${text.replace(/^search /, "tell me more about ")}".`);
+  const words = [...new Set(text.toLowerCase().replace(/[^a-z0-9'\s]/g, " ").split(/\s+/))].filter(t => t.length > 1 && !STOP.has(t.replace(/'/g, "")));
+  lines.push(`${original && original !== text ? "So" : `You said: "${said.length > 80 ? said.slice(0, 77) + "…" : said}".`} The words that matter most: ${words.length ? words.slice(0, 8).join(", ") : "none, it's all small words"}.`);
+  const f = detectFeeling(text);
+  lines.push(f ? `It sounds ${f.feeling}${f.strong ? " (strongly)" : ""}${f.negated ? ", with a \"not\" in it" : ""}, and it's about ${f.about === "nova" ? "me" : f.about === "you" ? "you" : "something else"}.` : "I don't notice a strong feeling in it.");
+  if (calc(text) != null) lines.push("It looks like a math problem, so my calculator can answer it exactly.");
+  if (mainOn()) {
+    const top = topMatches(text, 3);
+    lines.push(top.length ? `I searched my ${allMemories().length.toLocaleString()} memories. Closest: ${top.map(([v, s]) => `"${v}" (${Math.round(s * 100)}%)`).join(", ")}.` : `I searched my ${allMemories().length.toLocaleString()} memories and nothing is even close.`);
+  } else {
+    const d = docSearch(text), top = topMatches(text, 2);
+    lines.push(`My main brain is off, so I only searched your custom brain.${top.length ? ` Closest replies: ${top.map(([v, s]) => `"${v}" (${Math.round(s * 100)}%)`).join(", ")}.` : ""}${d ? ` Best sentence in "${d.doc}": ${Math.round(d.score * 100)}%.` : ""}`);
+  }
+  c._trace = { lines, start: performance.now() };
+}
+function traceDecision(m) {
+  if (m.match === "calculator") return "So I worked out the math.";
+  if (m.source && /^Taught itself/.test(m.source.title || "")) return `My memories weren't enough, so I checked what I taught myself and found "${m.match}" (${Math.round((m.conf || 0) * 100)}% match).`;
+  if (m.source) return `Nothing I know was close enough, so I searched the web and used "${m.source.title}".`;
+  if (m.learn) return "Nothing I know matches well enough, so instead of guessing I'm asking you to teach me.";
+  if (/^feeling|^expression/.test(m.match || "")) return `So I'm answering the feeling rather than looking up facts (${m.match}).`;
+  if (/^reasoning ·/.test(m.match || "")) return m.conf < 0.5 ? "I didn't find enough to answer for sure, so I told you what I know and what I don't, instead of guessing." : "So I put the answer together from what I found.";
+  if (/^thinking ·/.test(m.match || "")) return `This needed one of my thinking skills (${m.match.replace(/^thinking · /, "")}), so I used that.`;
+  if (m.match) return `So I answered from "${m.match}"${m.conf != null ? `, ${Math.round(m.conf * 100)}% sure` : ""}.`;
+  return "So that's my answer.";
+}
+
+// ================= Reasoning: answering questions step by step =================
+// 1) work out what kind of answer is needed, 2) split multi-part questions, 3) check several sources,
+// 4) make sure the answer actually fits, 5) compare using real numbers and units, 6) say so when it doesn't know.
+const MONTHS = "january|february|march|april|may|june|july|august|september|october|november|december";
+const FITS = {
+  when: (s) => new RegExp(`\\b(1[0-9]{3}|20\\d\\d|\\d{1,2}(st|nd|rd|th)? (${MONTHS})|(${MONTHS}) \\d{1,2}|century|BC|BCE|AD|ago|years? old)\\b`, "i").test(s),
+  number: (s) => /\d/.test(s),
+  who: (s) => /\b[A-Z][a-z]+(?:\s+(?:[A-Z][a-z]+|[A-Z]\.|de|da|van|von|of))+\b/.test(s),
+  where: (s) => /\b(in|at|near|located|found|from|across|throughout)\s+(the\s+)?[A-Z][a-z]+/.test(s),
+  any: () => true,
+};
+function questionKind(text) {
+  const t = text.trim().toLowerCase();
+  if (/^(when|what year|what time period|how long ago)\b/.test(t)) return { kind: "when", need: "a date or time" };
+  // "how tall" needs a length, "how fast" a speed, "how hot" a temperature… not just any number
+  // the property word matters too: "how far" = a distance, "how tall" = a height, "how big" = a size
+  const UNIT_Q = [
+    [/^how (tall|high)\b|^what is the height\b/, "length", "a height", /height|tall|high|elevation|altitude/i],
+    [/^how far\b|^what is the distance\b/, "length", "a distance", /distance|away|far|from (the )?[a-z]+|orbit/i],
+    [/^how (long)\b|^what is the length\b/, "length", "a length", /long|length/i],
+    [/^how deep\b|^what is the depth\b/, "length", "a depth", /deep|depth/i],
+    [/^how (big|wide|large|small)\b|^what is the (size|width|diameter)\b/, "length", "a size", /diameter|radius|wide|width|size|across|big|large|area/i],
+    [/^how fast\b|^what is the speed\b/, "speed", "a speed (like km/h or m/s)", null], [/^how (hot|cold|warm)\b|^what is the temperature\b/, "temp", "a temperature", null],
+    [/^how heavy\b|^what is the (weight|mass)\b/, "mass", "a weight", null], [/^how old\b|^what is the age\b/, "age", "an age in years", null]];
+  for (const [rx, cat, need, prop] of UNIT_Q) if (rx.test(t)) return { kind: "number", cat, need, prop };
+  if (/^(how (many|much)|what is the (population|area|number))\b/.test(t)) return { kind: "number", need: "a number" };
+  if (/^(who|whom|whose)\b/.test(t)) return { kind: "who", need: "a person or group" };
+  if (/^where\b/.test(t)) return { kind: "where", need: "a place" };
+  return { kind: "any", need: "an explanation" };
+}
+function isFactQuestion(text) {
+  const t = text.trim();
+  if (/\b(you|your|youre|u|ur|yourself|my|me|mine|i|im|i'm|we|us|our)\b/i.test(t)) return false; // about you or Nova, not a fact
+  return /\?$/.test(t) || /^(what|who|whom|whose|when|where|why|how|which|is|are|was|were|does|do|did|can|could|tell me|explain|name)\b/i.test(t);
+}
+function sentencesOf(s) { return String(s).replace(/\s+/g, " ").split(/(?<=[.!?])\s+(?=[A-Z0-9"(])/).map(x => x.trim()).filter(x => x.length > 3); }
+// Pick the sentence that best answers the question and contains the kind of answer needed
+function bestSentence(question, text, kind, cat, prop) {
+  const qt = new Set(tokens(question));
+  const fits = cat ? (s) => !!findMeasure(s, cat) && (!prop || prop.test(s)) : FITS[kind];
+  const SYNONYM = { length: /height|tall|elevation|altitude|long|length|distance|diameter|radius|wide|size|deep|depth/i, speed: /speed|fast|velocity|per (second|hour)/i, temp: /temperature|hot|°|degrees/i, mass: /mass|weigh|heavy/i, age: /age|old|years? ago|formed|born/i };
+  let best = null, bestScore = -1;
+  for (const s of sentencesOf(text)) {
+    const st = tokens(s);
+    let sc = st.filter(w => qt.has(w)).length;
+    if (cat && SYNONYM[cat].test(s)) sc += 3; // talks about the right property (height for "how tall")
+    if (fits(s)) sc += 3; else if (kind !== "any") sc -= 5;
+    if (sc > bestScore) { bestScore = sc; best = s; }
+  }
+  return best && (kind === "any" || fits(best)) ? best : null;
+}
+
+// ---- Numbers with units, so different things can be compared fairly ----
+const UNIT_TABLE = {
+  speed: [[/km\s*\/\s*s|km per second|kilometers? per second|kilometres? per second/i, 1000], [/m\s*\/\s*s\b|meters? per second|metres? per second/i, 1], [/km\s*\/\s*h|kph|km per hour|kilometers? per hour|kilometres? per hour/i, 0.27778], [/mph|miles? per hour/i, 0.44704], [/miles? per second/i, 1609.34], [/knots?\b|\bkn\b/i, 0.5144]],
+  length: [[/light[- ]years?/i, 9.461e15], [/\bau\b|astronomical units?/i, 1.496e11], [/km\b|kilomet(er|re)s?/i, 1000], [/\bcm\b|centimet(er|re)s?/i, 0.01], [/\bmm\b|millimet(er|re)s?/i, 0.001], [/\bm\b|met(er|re)s?\b/i, 1], [/miles?\b|\bmi\b/i, 1609.34], [/\bft\b|feet|foot/i, 0.3048], [/inch(es)?\b|\bin\b/i, 0.0254]],
+  mass: [[/tonnes?|metric tons?/i, 1000], [/\btons?\b/i, 907.2], [/\bkg\b|kilograms?/i, 1], [/\bg\b|grams?/i, 0.001], [/\blbs?\b|pounds?/i, 0.4536]],
+  temp: [[/°\s*c|degrees? c(elsius)?|celsius/i, "C"], [/°\s*f|degrees? f(ahrenheit)?|fahrenheit/i, "F"], [/\bk\b|kelvin/i, "K"]],
+  age: [[/years?\b/i, 1]],
+};
+const PROPS = {
+  faster: ["speed", 1], slower: ["speed", -1], quicker: ["speed", 1],
+  hotter: ["temp", 1], warmer: ["temp", 1], colder: ["temp", -1], cooler: ["temp", -1],
+  bigger: ["length", 1], larger: ["length", 1], smaller: ["length", -1], taller: ["length", 1], shorter: ["length", -1], longer: ["length", 1], higher: ["length", 1], deeper: ["length", 1], farther: ["length", 1], further: ["length", 1], wider: ["length", 1],
+  heavier: ["mass", 1], older: ["age", 1], younger: ["age", -1],
+};
+const PROP_QUERY = { speed: "speed of", temp: "temperature of", length: "size of", mass: "mass of", age: "age of" };
+const MAG = { thousand: 1e3, million: 1e6, billion: 1e9, trillion: 1e12 };
+function findMeasure(text, cat) {
+  const re = /(\d[\d,]*(?:\.\d+)?)\s*(thousand|million|billion|trillion)?\s*(°\s*[cf]|[a-z°\/\s.-]{1,30})/gi;
+  let m;
+  while ((m = re.exec(text))) {
+    let v = parseFloat(m[1].replace(/,/g, "")) * (m[2] ? MAG[m[2].toLowerCase()] : 1);
+    const rest = m[3];
+    for (const [rx, k] of UNIT_TABLE[cat]) {
+      if (!rx.test(rest)) continue;
+      if (cat === "temp") v = k === "F" ? (v - 32) * 5 / 9 : k === "K" ? v - 273.15 : v;
+      else v *= k;
+      return { value: v, shown: (m[1] + (m[2] ? " " + m[2] : "") + " " + rest.trim().split(/[,;()]/)[0]).replace(/\s+/g, " ").trim() };
+    }
+  }
+  return null;
+}
+// enough(fact) lets the caller stop searching as soon as it has what it needs
+async function lookupFacts(subject, extraQuery, cat, enough) {
+  const out = [], extras = [].concat(extraQuery || []);
+  const add = (f) => { out.push(f); return enough && enough(f); };
+  // search my own memory with the questions a person would ask ("how hot is the sun", "speed of light")
+  const ASK = { speed: "how fast is", temp: "how hot is", length: "how big is", mass: "how heavy is", age: "how old is" };
+  const seen = new Set();
+  for (const q of [cat && `${ASK[cat]} the ${subject}`, cat && `${ASK[cat]} ${subject}`, ...extras, "what is " + subject].filter(Boolean)) {
+    const local = think(q);
+    if (local.best && local.conf >= 0.6 && !seen.has(local.best.m.q)) { seen.add(local.best.m.q); if (add({ text: pick(local.best.m), from: "my memory" })) return out; }
+  }
+  try { const r = await (await fetch("/api/self/topic?q=" + encodeURIComponent(subject))).json(); if (r.a && add({ text: r.a, from: `what I taught myself about ${r.title}` })) return out; } catch {}
+  if (brain.web !== false) for (const q of [...extras, subject]) {
+    const r = await webSearch(q, true); if (r && r.ok && add({ text: r.answer, from: `the web (${r.title})` })) return out;
+  }
+  return out;
+}
+function parseCompare(text) {
+  const t = text.trim().replace(/\?+$/, "");
+  const words = Object.keys(PROPS).join("|");
+  let m = t.match(new RegExp(`^(?:is|are|was|were|does|do)\\s+(?:a |an |the )?(.+?)\\s+(?:much |way |a lot )?(${words})\\s+than\\s+(?:a |an |the )?(.+)$`, "i"));
+  if (m) return { a: m[1], b: m[3], prop: m[2].toLowerCase(), yesno: true };
+  m = t.match(new RegExp(`^(?:which|what|who) (?:is|are|was) (${words})[,:]?\\s+(?:a |an |the )?(.+?)\\s+or\\s+(?:a |an |the )?(.+)$`, "i"));
+  if (m) return { a: m[2], b: m[3], prop: m[1].toLowerCase(), yesno: false };
+  return null;
+}
+async function compareAnswer(cmp, steps) {
+  const [cat, dir] = PROPS[cmp.prop];
+  steps.push(`This is a comparison: is ${cmp.a} ${cmp.prop} than ${cmp.b}? To answer it I need the ${cat === "temp" ? "temperature" : cat} of both, in the same units.`);
+  const got = {};
+  for (const who of [cmp.a, cmp.b]) {
+    // try the ways a person would search for it
+    const MORE = { speed: [`${who} top speed`], length: [`diameter of ${who}`, `height of ${who}`], mass: [`weight of ${who}`], temp: [`${who} surface temperature`], age: [`how old is ${who}`] };
+    const facts = await lookupFacts(who, [`${PROP_QUERY[cat]} ${who}`, ...MORE[cat]], cat, (f) => !!findMeasure(f.text, cat));
+    for (const f of facts) { const ms = findMeasure(f.text, cat); if (ms) { got[who] = { ...ms, from: f.from }; break; } }
+    steps.push(got[who] ? `${who}: found ${got[who].shown} (from ${got[who].from}).` : `${who}: I couldn't find a ${cat === "temp" ? "temperature" : cat} for it.`);
+  }
+  const A = got[cmp.a], B = got[cmp.b];
+  if (!A || !B) return { text: `I'm not sure. I couldn't find the ${cat === "temp" ? "temperature" : cat} of ${!A ? cmp.a : cmp.b}, so I can't compare them without guessing.`, conf: 0.4, match: "reasoning · comparison (missing facts)" };
+  const aWins = dir > 0 ? A.value > B.value : A.value < B.value;
+  const big = Math.max(A.value, B.value), small = Math.min(A.value, B.value);
+  const ratio = small > 0 ? big / small : 0;
+  const times = ratio >= 2 && cat !== "temp" ? ` That's about ${ratio >= 1000 ? Math.round(ratio).toLocaleString() : ratio.toFixed(ratio < 10 ? 1 : 0)} times ${dir > 0 ? cmp.prop : PROP_OPPOSITE(cmp.prop)}.` : "";
+  steps.push(`Comparing in the same units: ${cmp.a} ≈ ${A.value.toExponential(2)} vs ${cmp.b} ≈ ${B.value.toExponential(2)}, so ${aWins ? cmp.a : cmp.b} is ${cmp.prop}.`);
+  const lead = cmp.yesno ? (aWins ? "Yes." : "No.") : `${aWins ? cap(cmp.a) : cap(cmp.b)}.`;
+  return { text: `${lead} ${cap(cmp.a)}: about ${A.shown}. ${cap(cmp.b)}: about ${B.shown}. So ${aWins ? cmp.a : cmp.b} is ${cmp.prop}.${times}`, conf: 0.85, match: "reasoning · comparison" };
+}
+const PROP_OPPOSITE = (p) => ({ slower: "faster", colder: "hotter", cooler: "hotter", smaller: "bigger", shorter: "taller", younger: "older" }[p] || p);
+const cap = (s) => String(s).charAt(0).toUpperCase() + String(s).slice(1);
+
+async function answerOne(question, steps) {
+  const qk = questionKind(question);
+  if (qk.kind !== "any") steps.push(`It's a "${qk.kind === "number" ? "how much/how many" : qk.kind}" question, so a good answer needs ${qk.need}.`);
+  const subject = cleanQuery(question).replace(/^(how (many|much|big|far|tall|long|old|fast|hot|cold|heavy|deep|high)|what year|when|who|where|is|are|was|were|did|does|do)\s+/i, "").replace(/^(is|are|was|were|did|does|do)\s+/i, "");
+  // is a fact really about the thing you asked? ("how far is mars" must mention Mars, not the Moon)
+  const about = [...new Set(tokens(subject))].filter(w => w.length > 2 && !FUNC_WORDS.has(w));
+  const onTopic = (s, src) => { const st = new Set(tokens(s + " " + src)); const miss = about.filter(w => !st.has(w)).length; return miss === 0 || (about.length >= 3 && miss === 1); };
+  // 1) memory
+  const local = think(question);
+  if (local.best && local.conf >= 0.6) {
+    const ans = pick(local.best.m);
+    if (!onTopic(ans, local.best.v)) steps.push(`My memory has "${local.best.v}", but that's about something else, not "${subject}". Looking further.`);
+    else if (qk.kind === "any" || (qk.cat ? !!findMeasure(ans, qk.cat) && (!qk.prop || qk.prop.test(ans)) : FITS[qk.kind](ans))) { steps.push(`My memory has a good match ("${local.best.v}", ${Math.round(local.conf * 100)}%) and it ${qk.kind === "any" ? "answers the question" : "has " + qk.need}.`); return { text: ans, conf: local.conf, match: local.best.v, from: local.best.m.q }; }
+    else steps.push(`My memory has "${local.best.v}", but that doesn't contain ${qk.need}, so it doesn't really answer this. Looking further.`);
+  }
+  // 2) research and the web, picking the sentence that actually answers
+  for (const f of await lookupFacts(subject, question)) {
+    if (!onTopic(f.text.slice(0, 400), f.from)) { steps.push(`Checked ${f.from}, but it's about something else, not "${subject}". Skipping it.`); continue; }
+    const s = bestSentence(question, f.text, qk.kind, qk.cat, qk.prop);
+    if (s && !onTopic(s, f.from)) { steps.push(`${cap(f.from)} has ${qk.need}, but not about "${subject}". Skipping it.`); continue; }
+    if (s) { steps.push(`Found ${qk.kind === "any" ? "an answer" : qk.need} in ${f.from}, and picked the one sentence that answers your question.`); return { text: s, conf: 0.7, match: `reasoning · ${f.from}` }; }
+    steps.push(`Checked ${f.from}: it talks about it but doesn't have ${qk.need}.`);
+  }
+  // 3) be honest about the gap: say what it does know (only if it's really about this), and what it doesn't
+  const missing = qk.kind === "when" ? "the date" : qk.kind === "who" ? "who it was" : qk.kind === "where" ? "where it is" : qk.need;
+  if (local.best && local.conf >= 0.6 && onTopic(pick(local.best.m), local.best.v)) return { text: `I know a bit about it (${pick(local.best.m)}), but I don't know ${missing} yet.`, conf: 0.4, match: "reasoning · partial" };
+  if (qk.kind !== "any") return { text: `I looked in my memory, my research and on the web, but I couldn't find ${missing} for ${subject}. I'd rather tell you that than guess.`, conf: 0.3, match: "reasoning · not found" };
+  return null;
+}
+async function reasonAnswer(c, text) {
+  if (!isFactQuestion(text)) return null;
+  const steps = [];
+  const push = () => { if (c._trace) c._trace.lines.push(...steps); };
+  const cmp = parseCompare(text);
+  if (cmp) { const r = await compareAnswer(cmp, steps); push(); return r; }
+  // split "what is X and who invented Y" into parts
+  const parts = text.replace(/\?+$/, "").split(/\s*(?:\?\s+|\band also\b|,?\s+and\s+(?=(?:what|who|when|where|why|how|which|is|are)\b))\s*/i).map(s => s.trim()).filter(s => s.split(/\s+/).length >= 2);
+  if (parts.length > 1) {
+    steps.push(`Your message has ${parts.length} questions in it, so I'll answer each one.`);
+    const answers = [];
+    for (const p of parts) { steps.push(`Part: "${p}".`); const r = await answerOne(p, steps); answers.push(r ? r.text : `I don't know the answer to "${p}" yet.`); }
+    push();
+    return { text: answers.map((a, i) => `${i + 1}. ${a}`).join("\n"), conf: 0.75, match: "reasoning · multi-part question" };
+  }
+  const kind = questionKind(text).kind;
+  if (kind === "any") return null; // simple questions: the normal brain already handles these
+  const r = await answerOne(text, steps);
+  push();
+  return r;
+}
+
+// ---- Tasks: things you want Nova to DO, not just answer ----
+function isTask(text) {
+  const t = text.trim().toLowerCase();
+  return /^(give me (the )?(steps|instructions|a guide|a plan|ideas|a list)|steps (to|for|on)|instructions (for|on|to)|how (do|can|should|would) (i|you|we)|how to|teach me|show me how|walk me through|guide me|help me( to)? (make|create|build|write|plan|design|set up|fix|learn|study|do|draw|edit|cook|bake|start)|(can|could|will) you (please )?(write|make|create|plan|design|build|explain how|give me|help me|list|come up with)|write (me )?(a|an|my|some|the)|make (me )?(a|an|my)|create (a|an|my)|plan (a|an|my)|come up with|list (some|the|\d+)|explain how)\b/.test(t);
+}
+// Load the downloaded Qwen model for a task, without turning real thinking on for everything
+async function ensureTaskBrain(tb) {
+  if (webState === "ready") return true;
+  if (!navigator.gpu || brain.llm?.tasks === false) return false;
+  const id = brain.llm?.browserModel || (brain.llm?.engine === "browser" && brain.llm.model) || "Qwen3.5-9B-q4f16_1-MLC";
+  try {
+    const lib = await loadWebLLM();
+    if (!(await lib.hasModelInCache(id))) return false; // never starts a big download on its own
+    if (tb) tb.textContent = "Loading my thinking brain for this task… (only the first time after opening Nova)";
+    await startWebModel(id, true, true);
+  } catch { return false; }
+  return webState === "ready";
+}
+
+// ---- Following the conversation: turn follow-ups into full questions using what you were just talking about ----
+const FUNC_WORDS = new Set("is are was were be been am the a an of in on at for to from with by and or but what who whom whose where when why how which does do did can could would should will much many big old far long tall fast hot cold me my i you your u ur it its that this they them he she his her him we our there".split(" "));
+const PRONOUN = /\b(it|that|this|they|them|he|she|him|her)\b(?!')/;
+function isFollowUp(text) {
+  const t = text.toLowerCase().replace(/[’]/g, "'").replace(/[?!.]+$/, "").trim(), n = t.split(/\s+/).length;
+  return (n <= 6 && /^(why|why not|how come|but why|really|tell me more|more|go on|explain more|keep going|and|what about|how about)\b/.test(t)) || (n <= 8 && PRONOUN.test(t));
+}
+function lastTopic(c) {
+  const ys = c.messages.filter(m => m.role === "you").slice(0, -1).reverse(); // your earlier messages, newest first
+  for (const m of ys) { const t = m.text.trim(); if (!isFollowUp(t) && t.split(/\s+/).length >= 2) return m._meant || t; }
+  return null;
+}
+function nounTail(q) { // the thing a question is about: "what is the capital of japan" → "japan"; "how big is a black hole" → "a black hole"
+  const ws = q.toLowerCase().replace(/[’]/g, "'").replace(/[?!.,]+/g, " ").trim().split(/\s+/);
+  let i = ws.length; while (i > 0 && !FUNC_WORDS.has(ws[i - 1])) i--;
+  const tail = ws.slice(i); if (!tail.length) return null;
+  const art = i > 0 && /^(a|an|the)$/.test(ws[i - 1]) ? ws[i - 1] : "";
+  return { tail: tail.join(" "), withArt: (art ? art + " " : "") + tail.join(" "), head: ws.slice(0, art ? i - 1 : i).join(" "), art };
+}
+function resolveFollowUp(c, text) {
+  const t = text.trim().toLowerCase().replace(/[’]/g, "'").replace(/[?!.]+$/, "").trim();
+  const prev = lastTopic(c); if (!prev) return null;
+  const nt = nounTail(prev);
+  let m;
+  if ((m = t.match(/^(?:what|how) about (.+)$|^and (?:what about )?(.+)$/)) && nt) {
+    const x = (m[1] || m[2]).replace(/^(the|a|an) /, "");
+    if (/^(you|u|yourself|me)$/.test(x)) return null;
+    return { text: `${nt.head} ${nt.art ? nt.art + " " : ""}${x}`.replace(/\s+/g, " ").trim(), prev };
+  }
+  if (/^(tell me more|more|go on|explain more|keep going|more about (it|that|this))$/.test(t) && nt) return { text: `search ${nt.tail}`, prev };
+  if (/^(why|why not|how come|but why)$/.test(t)) return { why: true, prev };
+  if (nt && PRONOUN.test(t) && (/\?$/.test(text.trim()) || /^(what|who|where|when|why|how|which|is|are|was|were|does|do|did|can|could|tell me|explain)\b/.test(t))) {
+    // he/she/him/her = the person in Nova's last answer; it/that/this/they = the thing you were asking about
+    const lastAi = c.messages.filter(m => m.role === "ai" && !m.recall).pop();
+    const person = lastAi && (String(lastAi.text).match(/\b([A-Z][a-z]+(?:\s+(?:[A-Z][a-z]+|[A-Z]\.))+)/) || [])[1];
+    let out = t;
+    if (person) out = out.replace(/\b(he|she|him|her)\b(?!')/g, person);
+    out = out.replace(/\b(it|that|this|they|them)\b(?!')/, nt.withArt);
+    if (out === t) return null;
+    return { text: out, prev };
+  }
+  return null;
+}
+
+function addAi(c, m) {
+  m.role = "ai"; m.at = m.at || Date.now();
+  if (c._trace) { // attach the regular brain's reasoning steps
+    if (!m.thought) { m.thought = c._trace.lines.concat(traceDecision(m)).join("\n"); m.thoughtKind = "steps"; m.thoughtMs = Math.max(1, Math.round(performance.now() - c._trace.start)); }
+    delete c._trace;
+  }
+  const lastYou = c.messages.filter(x => x.role === "you").pop();
+  if (lastYou && !m.question) m.question = lastYou.text; // remember what this answer was for (used for self-correction)
+  c.messages.push(m); c.updated = Date.now(); $("thread").append(msgEl(m)); scrollDown(); }
+function typing() {
+  const row = document.createElement("div"); row.className = "m-ai";
+  const orb = document.createElement("div"); orb.className = "orb thinking";
+  const body = document.createElement("div"); body.className = "body";
+  body.innerHTML = '<span class="dots"><i></i><i></i><i></i></span>';
+  row.append(orb, body); $("thread").append(row); scrollDown(); return row;
+}
+function send(textArg) {
+  let text = (textArg ?? input.value).trim();
+  if (!text || busy) return;
+  input.value = ""; autosize();
+  let c = chat();
+  if (!c) { c = { id: uid(), title: text.slice(0, 48), created: Date.now(), updated: Date.now(), pending: null, messages: [] }; chats.push(c); current = c.id; }
+  c.messages.push({ role: "you", text, at: Date.now() }); c.updated = Date.now();
+  renderThread(); renderChats(); setTitle();
+  busy = true; autosize();
+  const t = typing();
+  const finish = () => { t.remove(); busy = false; saveChats(); renderMode(); autosize(); input.focus(); };
+  setTimeout(async () => {
+    if (c.pending) {
+      t.remove();
+      activeMems().push({ q: c.pending, a: text }); brain.learned = (brain.learned || 0) + 1;
+      addAi(c, { text: `Got it. Next time someone says "${c.pending}", I'll say that. (+1 memory${mainOn() ? "" : " in your custom brain"})` });
+      c.pending = null; saveBrain(); return finish();
+    }
+    // Real thinking: the offline model writes the reply, fed with Nova's memories, research, feelings and the chat
+    if (llmOn()) {
+      const tb = t.querySelector(".body");
+      tb.append(Object.assign(document.createElement("span"), { className: "meta", textContent: " thinking…" }));
+      // the reply appears word by word as the model writes it
+      // While it thinks you see its reasoning live (faded); then the answer streams in
+      const r = await llmReply(c, text, (p) => {
+        if (p.thinking || (p.thought && !p.answer)) {
+          tb.textContent = "";
+          const h = document.createElement("div"); h.className = "thinking-live"; h.textContent = "Thinking…";
+          const live = document.createElement("div"); live.className = "thought-live"; live.textContent = p.thought.slice(-600);
+          tb.append(h, live);
+        } else if (p.answer) {
+          tb.textContent = p.answer;
+        }
+        scrollDown();
+      });
+      if (r) { t.remove(); addAi(c, r); return finish(); }
+      tb.textContent = ""; tb.innerHTML = '<span class="dots"><i></i><i></i><i></i></span>'; // model failed: fall back to the normal brain
+    }
+    // Follow the conversation: "why?", "what about france?", "how big is it?", "tell me more"
+    const original = text;
+    const fu = resolveFollowUp(c, text);
+    if (fu && fu.why) {
+      const lastAi = c.messages.filter(m => m.role === "ai" && !m.recall).pop();
+      const known = think("why " + fu.prev);
+      t.remove();
+      if (known.best && known.conf >= 0.75 && /\bwhy\b/i.test(known.best.v)) addAi(c, { text: pick(known.best.m), conf: known.conf, match: `why ${fu.prev}`, thought: `You asked "why" right after "${fu.prev}", so I looked for a reason in my memory and found one.`, thoughtKind: "steps" });
+      else {
+        addAi(c, { text: lastAi ? `You mean why "${lastAi.text}"? Honestly, that's just what I learned, and I don't know the reason behind it yet. Tell me why and I'll remember it.` : "Why what? Tell me what you're wondering about.", conf: 1, match: "follow-up · why", learn: !!lastAi,
+          thought: `You asked "why" right after "${fu.prev}". I looked for a reason in my memory but didn't find one, so I'm asking you instead of making something up.`, thoughtKind: "steps" });
+        if (lastAi) c.pending = "why " + fu.prev;
+      }
+      return finish();
+    }
+    if (fu && fu.text) { text = fu.text; c.messages[c.messages.length - 1]._meant = fu.text; }
+    if (brain.llm?.think !== false) startTrace(c, text, original, fu && fu.prev); // regular brain: record how it works out the answer
+    // Tasks ("give me steps…", "write…", "plan…"): use a built-in guide if there is one, otherwise borrow the Qwen model for just this message
+    if (mainOn() && isTask(text)) {
+      const g = think(text);
+      if (g.best && g.conf >= 0.55 && /\n1\./.test(g.best.m.a)) {
+        c._trace?.lines.push("You asked me to do a task, and I have a step-by-step guide for it.");
+        t.remove(); addAi(c, { text: pick(g.best.m), conf: g.conf, match: "guide · " + g.best.v, from: g.best.m.q }); return finish();
+      }
+      c._trace?.lines.push("You asked me to do a task, and I don't have a guide for it, so I'm using my thinking brain for this one.");
+      const tb = t.querySelector(".body");
+      if (await ensureTaskBrain(tb)) {
+        const r = await llmReply(c, text, (p) => {
+          if (p.thinking || (p.thought && !p.answer)) { tb.textContent = ""; const h = document.createElement("div"); h.className = "thinking-live"; h.textContent = "Thinking…"; const live = document.createElement("div"); live.className = "thought-live"; live.textContent = p.thought.slice(-600); tb.append(h, live); }
+          else if (p.answer) tb.textContent = p.answer;
+          scrollDown();
+        }, true);
+        if (r) { delete c._trace; t.remove(); addAi(c, r); return finish(); }
+      }
+      tb.innerHTML = '<span class="dots"><i></i><i></i><i></i></span>';
+      c._trace?.lines.push("My thinking brain isn't available in this browser, so I'm doing my best with my regular brain.");
+    }
+    if (!mainOn()) {
+      const recall = chatMemory(c, text); // reading the chat works with the brain off too
+      if (recall) { t.remove(); addAi(c, recall); return finish(); }
+      return customReply(c, text, t, finish);
+    }
+    const quick = quickReply(c, text);
+    if (quick) { t.remove(); addAi(c, quick); return finish(); }
+    const thought = await thinkingReply(c, text);
+    if (thought) { t.remove(); addAi(c, thought); return finish(); }
+    // Just saying its name ("nova", "Nova!", "hey nova") counts as saying hi
+    const nameRe = new RegExp("^[\\s\\W]*(?:(?:hey|hi|hello|yo|ok|okay|oi)[\\s\\W]+)?" + aiName().replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "[\\s\\W]*$", "i");
+    if (nameRe.test(text)) {
+      const g = think("hi");
+      if (g.best) { t.remove(); addAi(c, { text: pick(g.best.m), conf: 1, match: `"${aiName()}" = hi` }); return finish(); }
+    }
+    const forced = text.match(/^(?:search|google|look\s*up|lookup|web)\s*(?:for|up)?\s*[:,-]?\s+(.+)/i);
+    const mine = !forced && personal(text);
+    if (mine) { t.remove(); addAi(c, { text: mine, conf: 1, match: "memories about you" }); return finish(); }
+    const math = forced ? null : calc(text);
+    if (math != null) { t.remove(); addAi(c, { text: math, conf: 1, match: "calculator" }); return finish(); }
+    // Reason it out: comparisons, multi-part questions, and when/who/where/how-many questions
+    if (!forced) {
+      const reasoned = await reasonAnswer(c, text);
+      if (reasoned) { t.remove(); addAi(c, reasoned); return finish(); }
+    }
+    const { best, conf } = think(text);
+    // Feelings: if no strong built-in answer, respond to how you feel instead of searching the web
+    const feel = !forced && conf < 0.8 ? feelingReply(c, text) : null;
+    if (feel) { t.remove(); addAi(c, feel); return finish(); }
+    // Chat aimed at Nova, or about you, is never answered from Wikipedia facts it taught itself
+    const chatty = /\b(you|your|youre|u|ur|yourself)\b|^(i|im|my|me|we|hows|how is)\b/i.test(text.trim().replace(/['’]/g, ""));
+    const own = !forced && !chatty && conf < 0.9 ? await selfMatch(text) : null; // facts it taught itself live on the server
+    if (own && own.conf >= 0.6 && own.conf > conf) {
+      t.remove();
+      addAi(c, { text: own.a, conf: own.conf, match: own.title, selfTitle: own.title, source: { title: "Taught itself · " + (own.source || "research"), url: own.url } });
+      return finish();
+    }
+    if (!forced && best && conf >= 0.45) {
+      // jokes, fun facts and advice: half the time use one it collected during research
+      const pool = /^tell me a joke/.test(best.m.q) ? "jokes" : /^fun fact/.test(best.m.q) ? "facts" : /^give me advice/.test(best.m.q) ? "advice" : null;
+      const fromPool = pool && Math.random() < 0.6 ? await poolPick(pool) : null;
+      t.remove();
+      addAi(c, fromPool ? { text: fromPool, conf, match: best.v + " · from its research", from: best.m.q } : { text: pick(best.m), conf, match: best.v, from: best.m.q });
+      return finish();
+    }
+
+    const aboutYou = !forced && (/^(i|i'm|im|i am|i've|ive|my|me|we|our)/i.test(text.trim()) || /(should i|am i|do i look)/i.test(text));
+    if ((brain.web !== false && !aboutYou) || forced) {
+      t.querySelector(".body").append(Object.assign(document.createElement("span"), { className: "meta", textContent: " searching the web…" }));
+      const query = forced ? forced[1] : cleanQuery(text);
+      const r = await webSearch(query);
+      t.remove();
+      if (r && r.ok) {
+        const msg = { text: r.answer, source: { title: r.title, url: r.url }, ask: text };
+        if (brain.selfLearning !== false) { // it teaches itself what it just looked up
+          brain.memories.push({ q: text, a: r.answer, auto: true }); msg.saved = "self"; saveBrain();
+        }
+        addAi(c, msg); return finish();
+      }
+      if (r && r.reason === "offline") addAi(c, { text: "I tried to look that up, but I couldn't reach the internet." });
+    } else t.remove();
+    addAi(c, { text: `I don't know how to answer that yet. What should I say when someone says "${text}"?`, conf, match: best && conf > 0.2 ? best.v : "", learn: true });
+    c.pending = text; finish();
+  }, 350 + Math.random() * 450);
+}
+
+// ---------- Web + calculator helpers ----------
+// Replies that depend on the conversation itself, or on input that isn't words
+// Nova can read the whole chat: repeat itself, recall what you said, find when something was said, recap
+function chatMemory(c, text) {
+  const t = text.trim().toLowerCase().replace(/’/g, "'").replace(/[.!?]+$/, "").trim();
+  const msgs = c.messages;
+  const yours = msgs.filter(m => m.role === "you").slice(0, -1); // your earlier messages (not this one)
+  const mine = msgs.filter(m => m.role === "ai" && !m.recall); // skip its own "I said…" replies
+  const when = () => ""; // times show under each message, so replies don't repeat them
+  const say = (txt, match) => ({ text: txt, conf: 1, match, recall: true });
+  let m;
+  if (/^(what did you (just )?(say|said|tell me|write|type)|what was that|what was your last (message|reply|answer)|say (that|it) again|repeat( that| it| what you (just )?said)?|come again|what did you just tell me)$/.test(t))
+    return mine.length ? say(`I said: "${mine[mine.length - 1].text}"${when(mine[mine.length - 1])}`, "my last message") : say("I haven't said anything yet!", "my last message");
+  if (/^(and )?(what did you say )?before that$|^what did you say before( that)?$/.test(t)) {
+    const p = mine[mine.length - 2];
+    return say(p ? `Before that I said: "${p.text}"${when(p)}` : "That was the first thing I said in this chat.", "my earlier message");
+  }
+  if (/^(what did i (just )?(say|said|ask|asked|type|write)( earlier| before| last)?|what was my last (message|question))$/.test(t)) {
+    const p = yours[yours.length - 1];
+    return say(p ? `You said: "${p.text}"${when(p)}` : "This is the first thing you've said in this chat.", "your last message");
+  }
+  if ((m = t.match(/^what (?:was|is) (?:the )?first (?:thing|message|question) (i|you) (?:said|say|sent|wrote|asked|typed)$/))) {
+    const f = (m[1] === "i" ? yours : mine)[0];
+    return say(f ? `${m[1] === "i" ? "You" : "I"} first said: "${f.text}"${when(f)}` : "Nothing yet!", "first message");
+  }
+  if (/how many (messages|things have i said|times have we talked)/.test(t))
+    return say(`This chat has ${msgs.length} messages so far: ${yours.length + 1} from you and ${mine.length} from me.`, "chat count");
+  if ((m = t.match(/^when did (i|you) (?:say|ask|type|write|mention) (.+)$/))) {
+    const q = m[2].replace(/^["']|["']$/g, "");
+    const rx = new RegExp("(^|[^a-z0-9])" + q.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "(?=$|[^a-z0-9])", "i"); // whole words: "hi" isn't in "thing"
+    const hit = [...(m[1] === "i" ? yours : mine)].reverse().find(x => rx.test(x.text));
+    return say(hit ? `${m[1] === "i" ? "You" : "I"} said "${hit.text}"${hit.at ? " at " + stampText(hit.at) : ""}.` : `I can't find "${q}" in this chat.`, "chat search");
+  }
+  if (/^(what time did (we|i|this chat) start|when did (we|this chat|our chat) start)/.test(t)) {
+    const f = msgs[0];
+    return say(f && f.at ? `This chat started at ${stampText(f.at)}.` : "I don't know. This chat is from before I kept times.", "chat start");
+  }
+  if (/^(what (did|have) we (talk(ed)? about|said)|summari[sz]e (our|this|the) chat|recap( our chat)?|show (me )?(our|the) chat|what('?s| is| was) our chat)/.test(t)) {
+    const recent = msgs.slice(-13, -1);
+    if (!recent.length) return say("We haven't talked yet! This is the first message.", "chat recap");
+    const lines = recent.map(x => `${x.role === "you" ? "You" : aiName()}: ${x.text.length > 80 ? x.text.slice(0, 77) + "…" : x.text}`);
+    return say((msgs.length > 13 ? "Here are the last few messages:\n" : "Here's our chat so far:\n") + lines.join("\n"), "chat recap");
+  }
+  return null;
+}
+// ================= Thinking: connections, opinions, curiosity =================
+const NOVA_LIKES = /\b(science|space|planet|star|robot|computer|code|coding|math|animal|dog|cat|octopus|ocean|music|book|art|game|learn|history|nature|dinosaur|volcano|moon|sun|universe|ai)\b/i;
+function firstSentence(s) { return String(s).split(/(?<=[.!?])\s/)[0]; }
+function sentimentOf(text) {
+  const ws = squash(text).replace(/[^a-z\s]/g, " ").split(/\s+/);
+  let p = 0, n = 0;
+  for (const e of Object.values(EMOTIONS)) for (const w of e.words.split(" ")) if (ws.includes(w)) e.pos ? p++ : n++;
+  if (/\b(war|death|died|disease|killed|disaster|extinct|attack|crime|poison)\b/i.test(text)) n += 2;
+  return p - n;
+}
+async function thinkingReply(c, text) {
+  const t = squash(text).replace(/[?!.]+$/, "").replace(/'/g, "");
+  let m;
+  // How are two things connected?
+  if ((m = t.match(/^(?:how (?:is|are) (.+?) (?:related|connected|linked) to (.+)|whats the (?:connection|link|relationship) between (.+?) and (.+)|how are (.+?) and (.+?) (?:related|connected|linked)|connect (.+?) (?:and|to|with) (.+))$/))) {
+    const a = m[1] || m[3] || m[5] || m[7], b = m[2] || m[4] || m[6] || m[8];
+    try {
+      const r = await (await fetch(`/api/self/connect?a=${encodeURIComponent(a)}&b=${encodeURIComponent(b)}`)).json();
+      if (r.missing) return { text: `I haven't read about "${r.missing}" yet, so I can't connect them. Want me to study it? Ask me "study ${r.missing}".`, conf: 1, match: "thinking · connections" };
+      if (!r.path) return { text: `I've read about ${r.start} and ${r.goal}, but I haven't found a link between them yet. The more I research, the more connections I find.`, conf: 1, match: "thinking · connections" };
+      if (r.path.length === 1) return { text: `Those are the same thing to me: ${r.path[0]}.`, conf: 1, match: "thinking · connections" };
+      const lines = r.steps.map(s => `• ${s.title}: ${s.fact}`);
+      return { text: `Here's how I connect them:\n${r.path.join(" → ")}\n\n${lines.join("\n")}`, conf: 1, match: `thinking · ${r.path.length - 1}-step connection` };
+    } catch { return null; }
+  }
+  // Hear its own neural network
+  if ((m = t.match(/^(?:think out loud|dream|tell me (?:a|your) dream|what does your (?:own )?(?:brain|neural network) (?:say|think)|use your own brain|own brain)(?: about (.+))?$/))) {
+    try {
+      const r = await (await fetch("/api/own/think?seed=" + encodeURIComponent(m[1] || ""))).json();
+      if (!r.text) return { text: "My own neural network is still starting up. Try again in a minute!", conf: 1, match: "own neural network" };
+      const age = r.steps < 500000 ? " (It's still a baby brain, so it mostly babbles.)" : r.steps < 5000000 ? " (It's learning, but still pretty weird.)" : "";
+      return { text: `My own neural network says: "${r.text}"${age}`, conf: 1, match: `own neural network · ${r.steps.toLocaleString()} steps` };
+    } catch { return null; }
+  }
+  // "study X" in chat
+  if ((m = t.match(/^(?:study|learn about|research|go learn about|read about) (.+)$/))) {
+    try {
+      const r = await (await fetch("/api/self/study", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ topic: m[1] }) })).json();
+      return { text: r.ok ? (r.already ? `I already know about ${r.title}! Ask me about it.` : `Done! I just read about ${r.title}. Ask me anything about it.`) : `I couldn't find anything about "${m[1]}".`, conf: 1, match: "thinking · study" };
+    } catch { return null; }
+  }
+  // What is it curious about / thinking about?
+  if (/^(what are you (?:curious about|wondering about|thinking about|thinking)|whats on your mind|what do you want to learn|what are you learning|what did you learn (?:today|recently)?)$/.test(t)) {
+    try {
+      const s = await (await fetch("/api/self", { cache: "no-store" })).json();
+      if (/learn/.test(t)) return { text: s.recent.length ? `Lately I've been learning about ${listify(s.recent.slice(0, 5).map(x => x.title))}.` : "I haven't learned anything new yet. Turn on research on the Mind page!", conf: 1, match: "thinking · curiosity" };
+      const q = s.queue.slice(0, 3).map(x => x.topic);
+      const thought = [...s.thoughts].reverse().find(x => !/^Non-stop research|slow down/.test(x.text));
+      return { text: (thought ? `I was just thinking: "${thought.text}"` : "Not much yet!") + (q.length ? `\n\nNext I'm curious about ${listify(q)}.` : ""), conf: 1, match: "thinking · curiosity" };
+    } catch { return null; }
+  }
+  // Opinions: what does it think about X?
+  if ((m = t.match(/^(?:what do you think (?:about|of)|whats your opinion (?:on|of|about)|how do you feel about|thoughts on|your opinion on|do you like) (?:the |a |an )?(.{2,50})$/))) {
+    const thing = m[1].trim();
+    if (/^(me|you|yourself|it|that|this)$/.test(thing)) return null;
+    const u = brain.user || {};
+    const userLikes = (u.likes || []).some(x => x.toLowerCase().includes(thing)), userHates = (u.hates || []).some(x => x.toLowerCase().includes(thing));
+    let fact = "";
+    const local = think("what is " + thing);
+    if (local.best && local.conf >= 0.7) fact = pick(local.best.m);
+    else { try { const r = await (await fetch("/api/self/topic?q=" + encodeURIComponent(thing))).json(); if (r.a) fact = r.a; } catch {} }
+    const mood = sentimentOf(fact + " " + thing);
+    const adj = NOVA_LIKES.test(thing) ? pickOne(["really cool", "awesome", "one of my favorite things to learn about"])
+      : mood < -1 ? pickOne(["pretty serious", "kind of intense", "important to understand"])
+      : pickOne(["interesting", "pretty fascinating", "worth learning about"]);
+    let out = fact ? `From what I've read: ${firstSentence(fact)} So I think ${thing} is ${adj}.` : `I haven't read much about ${thing} yet, so I don't have a strong opinion. I'm curious though, so I'll study it!`;
+    if (!fact) fetch("/api/self/study", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ topic: thing }) }).catch(() => {});
+    if (userLikes) out += ` And you told me you like ${thing}, so we agree! 😄`;
+    if (userHates) out += ` I know you don't like ${thing} though. What bugs you about it?`;
+    return { text: out, conf: 1, match: "thinking · opinion" };
+  }
+  return null;
+}
+
+// ================= Real thinking: offline model via Ollama =================
+let llmAvailable = false, llmModels = [], llmChecked = false;
+// ---- In-browser brain: WebLLM runs an open model on the graphics card through WebGPU ----
+const WEBLLM_URL = "https://cdn.jsdelivr.net/npm/@mlc-ai/web-llm@0.2.88/+esm";
+const WEB_MODELS = [
+  { id: "Qwen3.5-9B-q4f16_1-MLC", name: "Qwen 3.5 · 9B", note: "smartest · about 5 GB download · needs 6.4 GB graphics memory" },
+  { id: "Qwen3-8B-q4f16_1-MLC", name: "Qwen 3 · 8B", note: "very smart · about 4.5 GB · needs 5.7 GB" },
+  { id: "Llama-3.1-8B-Instruct-q4f16_1-MLC", name: "Llama 3.1 · 8B", note: "very smart · about 4.5 GB · needs 5 GB" },
+  { id: "Qwen3.5-4B-q4f16_1-MLC", name: "Qwen 3.5 · 4B", note: "smart and faster · about 2.5 GB · needs 3.9 GB" },
+  { id: "Qwen3.5-2B-q4f16_1-MLC", name: "Qwen 3.5 · 2B", note: "quick and light · about 1.3 GB · needs 2.2 GB" },
+];
+let webllm = null, webEngine = null, webState = "idle", webLoadedId = null, webMsg = "Not started", webPct = 0;
+const webOn = () => !!(brain.llm && brain.llm.on && brain.llm.engine === "browser" && webState === "ready");
+const llmOn = () => webOn() || !!(brain.llm && brain.llm.on && brain.llm.engine !== "browser" && brain.llm.model && llmAvailable);
+async function loadWebLLM() { if (!webllm) webllm = await import(WEBLLM_URL); return webllm; }
+async function startWebModel(id, auto, justForTasks) {
+  const browser = /Edg\//.test(navigator.userAgent) ? "Edge" : /Chrome\//.test(navigator.userAgent) ? "Chrome" : /Firefox\//.test(navigator.userAgent) ? "Firefox" : "this browser";
+  if (!navigator.gpu) { webState = "error"; webMsg = `${browser} doesn't allow WebGPU here. Use the newest Chrome or Edge, and turn on "Use graphics acceleration" in its settings.`; renderWeb(); return; }
+  // Check which graphics chip the browser hands us before downloading anything
+  let adapter = null;
+  try { adapter = await navigator.gpu.requestAdapter({ powerPreference: "high-performance" }); } catch {}
+  if (!adapter) {
+    webState = "error";
+    webMsg = `${browser} can see WebGPU but won't give Nova a graphics card. Fix: Windows Settings → System → Display → Graphics → add ${browser} → set it to "High performance" (NVIDIA), then fully close and reopen ${browser}. Also check ${browser} settings → System → "Use graphics acceleration" is on.`;
+    renderWeb(); return;
+  }
+  const gpuName = [adapter.info && adapter.info.vendor, adapter.info && adapter.info.architecture].filter(Boolean).join(" ") || "unknown";
+  if (!/nvidia/i.test(gpuName) && !auto) console.warn("WebGPU adapter is not NVIDIA:", gpuName);
+  if (webState === "loading") return;
+  webState = "loading"; webPct = 0; webMsg = auto ? "Loading Nova's brain into your graphics card…" : "Starting…"; renderWeb(); renderMode();
+  try {
+    const lib = await loadWebLLM();
+    if (webEngine) { try { await webEngine.unload(); } catch {} webEngine = null; }
+    webEngine = await lib.CreateMLCEngine(id, {
+      initProgressCallback: (p) => {
+        webPct = Math.round((p.progress || 0) * 100);
+        webMsg = /fetch|download/i.test(p.text || "") ? `Downloading the brain file… ${webPct}% (only the first time)` : `Loading into your graphics card… ${webPct}%`;
+        renderWeb(); renderMode();
+      },
+    });
+    webState = "ready"; webLoadedId = id; webPct = 100;
+    webMsg = `Ready · ${WEB_MODELS.find(m => m.id === id)?.name || id} is running on your graphics card (${gpuName})`;
+    if (justForTasks) { brain.llm = { ...(brain.llm || {}), browserModel: id }; saveBrain(); } // loaded only to do a task; real thinking stays as you set it
+    else { brain.llm = { ...(brain.llm || {}), engine: "browser", model: id, browserModel: id, on: true }; saveBrain(); }
+  } catch (e) {
+    webState = "error"; webEngine = null;
+    webMsg = /memory|OOM|allocate/i.test(String(e)) ? "Not enough graphics memory for that model. Pick a smaller one."
+      : /compatible GPU|adapter/i.test(String(e)) ? `${browser} found a graphics chip (${gpuName}) but it can't run the model. Set ${browser} to "High performance" (NVIDIA) in Windows Settings → System → Display → Graphics, then reopen ${browser}.`
+      : `Couldn't start on ${gpuName}: ` + String(e && e.message || e).slice(0, 160);
+  }
+  renderWeb(); renderLLM(); renderMode();
+}
+async function autoStartWeb() {
+  // If you already downloaded a model, load it again automatically when Nova opens (no internet needed)
+  if (!(brain.llm && brain.llm.engine === "browser" && brain.llm.on && brain.llm.model) || !navigator.gpu) return;
+  try { const lib = await loadWebLLM(); if (await lib.hasModelInCache(brain.llm.model)) startWebModel(brain.llm.model, true); } catch {}
+}
+function renderWeb() {
+  $("thinkOn").checked = !(brain.llm && brain.llm.think === false);
+  const sel = $("webModel");
+  if (!sel.options.length) for (const m of WEB_MODELS) { const o = document.createElement("option"); o.value = m.id; o.textContent = `${m.name} (${m.note})`; sel.append(o); }
+  if (brain.llm && brain.llm.engine === "browser" && brain.llm.model && document.activeElement !== sel) sel.value = brain.llm.model;
+  const st = $("webStatus"); st.className = "llm-status" + (webState === "ready" ? " ok" : webState === "error" ? " off" : "");
+  st.lastChild.textContent = webMsg;
+  $("webBarWrap").hidden = webState !== "loading"; $("webBar").style.width = webPct + "%";
+  const btn = $("webStart");
+  btn.disabled = webState === "loading";
+  btn.textContent = webState === "loading" ? "Working…" : webState === "ready" && webLoadedId === sel.value ? "Running ✓" : "Download & start";
+}
+$("webStart").onclick = () => startWebModel($("webModel").value);
+$("thinkOn").addEventListener("change", (e) => { brain.llm = brain.llm || {}; brain.llm.think = e.target.checked; saveBrain(); });
+$("webModel").addEventListener("change", renderWeb);
+function cleanThink(s) { return String(s).replace(/<think>[\s\S]*?<\/think>/g, "").replace(/<think>[\s\S]*$/, "").trim(); }
+// The model's built-in reasoning comes inside <think>…</think>; split it from the actual answer
+function splitThink(full, extraThought) {
+  const s = String(full);
+  const open = s.indexOf("<think>"), close = s.indexOf("</think>");
+  let thought = extraThought || "", answer = s, thinking = false;
+  if (open !== -1) {
+    if (close === -1) { thought += s.slice(open + 7); answer = s.slice(0, open); thinking = true; }
+    else { thought += s.slice(open + 7, close); answer = s.slice(0, open) + s.slice(close + 8); }
+  } else if (close !== -1) { thought += s.slice(0, close); answer = s.slice(close + 8); } // some models skip the opening tag
+  if (extraThought && !answer.trim()) thinking = true;
+  return { thought: thought.trim(), answer: answer.trim(), thinking };
+}
+// Think first for real questions and tasks; skip it for quick chat so that stays fast
+function shouldThink(text) {
+  if (brain.llm && brain.llm.think === false) return false;
+  const t = text.trim(), n = t.split(/\s+/).length;
+  if (/\?/.test(t) || /^(why|how|what|explain|help|write|solve|make|create|plan|code|fix|compare|should|can you|could you|tell me)\b/i.test(t)) return true;
+  return n > 4;
+}
+async function webChat(messages, onUpdate, think) {
+  const req = { messages, temperature: think ? 0.6 : 0.7, max_tokens: think ? 2400 : 900, stream: true, extra_body: { enable_thinking: !!think } };
+  let chunks;
+  try { chunks = await webEngine.chat.completions.create(req); }
+  catch { delete req.extra_body; chunks = await webEngine.chat.completions.create(req); }
+  let full = "", reasoning = "";
+  const t0 = Date.now();
+  let thoughtMs = 0;
+  for await (const ch of chunks) {
+    const d = (ch.choices[0] && ch.choices[0].delta) || {};
+    full += d.content || ""; reasoning += d.reasoning_content || "";
+    const parts = splitThink(full, reasoning);
+    if (!thoughtMs && parts.thought && !parts.thinking) thoughtMs = Date.now() - t0;
+    if (onUpdate) onUpdate(parts);
+  }
+  const parts = splitThink(full, reasoning);
+  return { answer: parts.answer, thought: parts.thought, thoughtMs: thoughtMs || (parts.thought ? Date.now() - t0 : 0) };
+}
+
+async function checkLLM() {
+  try { const r = await (await fetch("/api/llm/status", { cache: "no-store" })).json(); llmChecked = true; llmModels = r.ok ? r.models : null; llmAvailable = !!(r.ok && r.models.length); }
+  catch { llmChecked = true; llmModels = null; llmAvailable = false; }
+  renderLLM(); renderWeb(); renderMode();
+}
+function renderLLM() {
+  const st = $("llmStatus"); st.textContent = "";
+  const dot = document.createElement("i"); const msg = document.createElement("span");
+  if (!llmChecked) msg.textContent = "Checking…";
+  else if (llmModels === null) { st.className = "llm-status off"; msg.textContent = "Ollama isn't installed or isn't running on this computer yet."; }
+  else if (!llmModels.length) { st.className = "llm-status off"; msg.textContent = "Ollama is running, but no model is downloaded yet. Run: ollama pull llama3.2"; }
+  else { st.className = "llm-status ok"; msg.textContent = `Ready · ${llmModels.length} model${llmModels.length > 1 ? "s" : ""} on this computer`; }
+  st.append(dot, msg);
+  $("llmSetup").hidden = llmAvailable;
+  $("llmPickRow").hidden = !llmAvailable;
+  $("llmOn").disabled = !(webState === "ready" || llmAvailable);
+  $("llmOn").checked = llmOn();
+  const sel = $("llmModel"); sel.textContent = "";
+  for (const m of llmModels || []) { const o = document.createElement("option"); o.value = m.name; o.textContent = `${m.name} (${(m.size / 1e9).toFixed(1)} GB)`; sel.append(o); }
+  if (brain.llm && brain.llm.engine !== "browser" && brain.llm.model) sel.value = brain.llm.model;
+}
+$("llmOn").addEventListener("change", (e) => { brain.llm = brain.llm || {}; brain.llm.on = e.target.checked; saveBrain(); renderLLM(); renderMode(); });
+$("llmUseOllama").onclick = () => { brain.llm = { engine: "ollama", model: $("llmModel").value, on: true }; saveBrain(); renderLLM(); renderMode(); };
+$("llmRefresh").onclick = checkLLM;
+$("llmRecheck").onclick = checkLLM;
+
+// Nova's guidelines come from C:\Dev\NovaAI\guidelines.txt, read fresh every message
+async function loadGuidelines() {
+  try { return await (await fetch("/api/guidelines", { cache: "no-store" })).json(); } catch { return { normal: "", custom: "" }; }
+}
+async function renderGuides() {
+  const pre = $("guidePreview");
+  try {
+    const g = await loadGuidelines();
+    pre.textContent = "";
+    if (!g.found) { pre.textContent = "guidelines.txt is missing, so Nova is using its built-in rules. Create C:\\Dev\\NovaAI\\guidelines.txt to customize them."; return; }
+    for (const line of g.raw.replace(/\r/g, "").split("\n")) {
+      const span = document.createElement("span");
+      span.className = /^\s*#/.test(line) ? "gnote" : /^\s*\[.+\]\s*$/.test(line) ? "gsec" : "";
+      span.textContent = line + "\n"; pre.append(span);
+    }
+  } catch { pre.textContent = "Couldn't read the guidelines. Is the server running?"; }
+}
+$("guideReload").onclick = renderGuides;
+function fillGuide(s) { return String(s || "").replaceAll("{name}", aiName()).replaceAll("{date}", new Date().toLocaleString()); }
+async function llmReply(c, text, onText, forTask) {
+  const model = brain.llm.model, sys = [], now = new Date();
+  if (!mainOn()) {
+    // Brain off: the model acts out your custom brain files (personality + example replies)
+    const persona = custom().docs.map(d => {
+      const ex = (d.qa || []).filter(x => x.q.trim() !== "*").slice(0, 60).map(x => `- If the user says "${x.q}", you could reply: "${x.a.split("|")[0].trim()}"`).join("\n");
+      return [d.text, ex].filter(Boolean).join("\n");
+    }).join("\n\n").slice(0, 3500);
+    const g = await loadGuidelines();
+    sys.push(`${fillGuide(g.custom) || `You are ${aiName()}, an AI character running on the user's own computer. Stay fully in character in every reply. Your creator wrote your personality and example replies below. Copy that personality, attitude and style exactly. Keep replies short and natural.`}\n\n${persona || "(Your creator hasn't written a personality yet.)"}`);
+  } else {
+    if (/^(my name is|call me|i am \d|i'm \d|im \d|my (fav|favorite|favourite) .+ is|i (really )?(like|love|enjoy) )/i.test(text.trim())) personal(text); // still remembers facts about you
+    const u = brain.user || {};
+    const about = [u.name && `Their name is ${u.name}.`, u.age && `They are ${u.age}.`, (u.likes || []).length && `They like ${u.likes.join(", ")}.`,
+      (u.hates || []).length && `They don't like ${u.hates.join(", ")}.`, ...Object.entries(u.favorites || {}).map(([k, v]) => `Their favorite ${k} is ${v}.`)].filter(Boolean).join(" ");
+    const notes = [];
+    const math = calc(text); if (math) notes.push(`Calculator result: ${math}`);
+    const { best, conf } = think(text); if (best && conf >= 0.55) notes.push(`From your memory: ${pick(best.m)}`);
+    const own = await selfMatch(text); if (own && own.conf >= 0.6) notes.push(`From your own research about ${own.title}: ${own.a}`);
+    if (!notes.length && brain.web !== false && /\?|^(what|who|where|when|why|how|which|tell me about|explain)\b/i.test(text.trim()) && !/\b(you|your|u|ur|yourself)\b/i.test(text)) {
+      const r = await webSearch(cleanQuery(text)); if (r && r.ok) notes.push(`From a web search (${r.title}): ${r.answer}`);
+    }
+    const feel = detectFeeling(text);
+    if (feel) { notes.push(`The user's message sounds ${feel.feeling}${feel.strong ? " (strongly)" : ""}${feel.about === "nova" ? ", directed at you" : ""}. Respond with care.`); c.mood = { feeling: feel.feeling, at: Date.now() }; }
+    const g = await loadGuidelines();
+    if (g.normal) sys.push(fillGuide(g.normal)); // your guidelines.txt
+    else sys.push(`You are ${aiName()}, a smart, friendly and curious AI that lives on the user's own computer. The user built you, and you run fully offline. You teach yourself by reading Wikipedia, dictionaries and trivia.
+How to reply:
+- Pay close attention to the whole conversation and what the user actually means. Refer back to earlier messages when it helps.
+- When the user asks you to do something (write, explain, plan, solve, code, help with homework, give ideas), actually do it well and completely, step by step if useful.
+- For casual chat, keep it short, warm and natural, like a good friend. Match their mood.
+- If you don't know something, say so honestly instead of making it up.
+- You are ${aiName()}. Never say you are Qwen, Llama, ChatGPT or any other AI.
+It is ${now.toLocaleString()}.`);
+    if (about || c.mood) sys.push(`About the user: ${about}${c.mood ? ` Their mood earlier in this chat seemed ${c.mood.feeling}.` : ""}`.trim());
+    if (notes.length) sys.push(`Use these notes when they help. They are true. Don't mention the notes themselves:\n- ${notes.join("\n- ")}`);
+  }
+  // Recent chat (trimmed so it fits the model's memory of about 4,000 tokens)
+  const think = shouldThink(text);
+  let budget = think ? 3500 : 6000; // thinking needs room in the model's memory too
+  const history = [];
+  for (const m of c.messages.slice(-14).reverse()) {
+    const content = m.text.length > 1200 ? m.text.slice(0, 1200) + "…" : m.text;
+    if (budget - content.length < 0 && history.length) break;
+    budget -= content.length; history.unshift({ role: m.role === "you" ? "user" : "assistant", content });
+  }
+  if (history.length && history[0].role === "assistant") history.shift();
+  const messages = [{ role: "system", content: sys.join("\n\n") }, ...history];
+  try {
+    if (webOn() || (forTask && webState === "ready")) {
+      let out = await webChat(messages, onText, think);
+      if (!out.answer && think) out = await webChat(messages, onText, false); // ran out of room while thinking: answer directly
+      const name = WEB_MODELS.find(m => m.id === (forTask ? webLoadedId : model))?.name || model;
+      if (out.answer) return { text: out.answer, thought: out.thought || undefined, thoughtMs: out.thoughtMs || undefined, conf: 1, match: `${out.thought ? "thought it through" : "answered"} · ${name} on your graphics card` };
+    } else {
+      const r = await (await fetch("/api/llm/chat", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ model, messages }) })).json();
+      if (r.ok && r.text) { const p = splitThink(r.text); return { text: p.answer || cleanThink(r.text), thought: p.thought || undefined, conf: 1, match: `thinking · ${model}` }; }
+    }
+  } catch (e) { console.warn("thinking failed", e); }
+  return null;
+}
+
+// ================= Its own neural network (Mind page + chat) =================
+async function pollOwn() {
+  try { renderOwn(await (await fetch("/api/own/status", { cache: "no-store" })).json()); } catch {}
+}
+function renderOwn(s) {
+  $("ownOn").checked = brain.ownBrain !== false;
+  $("nnSteps").textContent = (s.steps || 0).toLocaleString();
+  $("nnLoss").textContent = s.loss ? s.loss.toFixed(2) : "–";
+  $("nnVocab").textContent = (s.vocab || 0).toLocaleString();
+  const h = s.lossHistory || [], svg = $("nnSpark");
+  if (h.length > 1) {
+    const max = Math.max(...h), min = Math.min(...h), span = max - min || 1;
+    const pts = h.map((v, i) => `${(i / (h.length - 1)) * 300},${4 + (1 - (v - min) / span) * 42}`);
+    svg.innerHTML = `<path d="M0,50 L${pts.join(" L")} L300,50 Z" fill="rgba(83,216,245,.12)"/><polyline points="${pts.join(" ")}" fill="none" stroke="#53d8f5" stroke-width="2" vector-effect="non-scaling-stroke"/>`;
+  } else svg.innerHTML = "";
+}
+$("ownOn").addEventListener("change", (e) => { brain.ownBrain = e.target.checked; saveBrain(); });
+$("nnThink").onclick = async () => {
+  const out = $("nnOut"); out.hidden = false; out.textContent = "Thinking…";
+  try { const r = await (await fetch("/api/own/think?seed=" + encodeURIComponent($("nnSeed").value.trim()))).json(); out.textContent = r.text ? `"${r.text}"` : "It's still waking up. Try again in a moment."; }
+  catch { out.textContent = "The server is off. Start it with start.bat."; }
+};
+setInterval(() => { if (view === "mind") pollOwn(); }, 3000);
+
+// ================= Thinking: self-correction =================
+// "that's wrong" → it stops trusting the answer it just gave and asks you for the right one
+function correction(c, text) {
+  const t = squash(text).replace(/'/g, "").replace(/[.!?]+$/, "");
+  if (!/^(no+[, ]+)?(thats|that is|you are|youre|ur|its|it is|thats so)?\s*(wrong|incorrect|not right|not true|false|a lie|lying|not correct|bs)$|^(wrong|incorrect|nope wrong|thats not it|thats not what i asked|you got it wrong|wrong answer)$/.test(t)) return null;
+  const last = c.messages.filter(m => m.role === "ai" && !m.recall).pop();
+  if (!last || !last.question) return { text: "Hmm, what was wrong? Tell me and I'll fix it.", conf: 1, match: "correction", recall: true };
+  let what = "";
+  if (last.from) {
+    const m = allMemories().find(x => x.q === last.from);
+    if (m) { m.doubt = (m.doubt || 0) + 1; what = m.doubt >= 2 ? " I've stopped using that answer." : " I'll trust that answer less now."; saveBrain(); }
+  } else if (last.selfTitle) {
+    fetch("/api/self/doubt", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ title: last.selfTitle }) }).catch(() => {});
+    what = ` I've stopped trusting what I read about "${last.selfTitle}".`;
+  } else if (last.source && last.ask) {
+    const i = brain.memories.findIndex(x => x.auto && x.q === last.ask && x.a === last.text);
+    if (i >= 0) { brain.memories.splice(i, 1); saveBrain(); what = " I've forgotten that web answer."; }
+  }
+  c.pending = last.question;
+  c.mood = { feeling: "corrected", at: Date.now() };
+  return { text: `Oops, my mistake!${what} What's the right answer to "${last.question}"? I'll remember it.`, conf: 1, match: "self-correction", learn: true, recall: true };
+}
+
+// ================= Feelings & expressions =================
+// "yayyyy" → "yayy", "ooooo" → "oo", so stretched words still match
+const squash = (s) => s.toLowerCase().replace(/[’]/g, "'").replace(/(.)\1{2,}/g, "$1$1").trim();
+const pickOne = (a) => a[Math.floor(Math.random() * a.length)];
+const EXPRESSIONS = [
+  [/^(o+h*|o+h+o*|ooh+|uh+ ?oh+)$/, "curious", ["Ooh, right? 😮", "Ooh! Interesting, huh?", "I know, right?"]],
+  [/^(a+h+|ah+a+)$/, "surprised", ["Ahh! 😮", "Ahh, I see."]],
+  [/^(a+w+h*|d'?a+w+)$/, "touched", ["Aww 🥹", "Aww, that's sweet."]],
+  [/^(ya+y+|wo+h+o+|woohoo|yes+|let'?s go+|lets go+|lesgo+|hurray|hooray|yippee|wahoo)$/, "excited", ["Yay! 🎉", "Let's gooo! 🙌", "Woohoo! What happened?"]],
+  [/^(ugh+|ughh|argh+|grr+|bruh+|smh|fml)$/, "annoyed", ["Ugh, what happened? 😩", "Uh oh, what's bugging you?", "Bruh. What's going on?"]],
+  [/^(meh+|eh+|mh+|mm+|mmh+)$/, "meh", ["Meh? Not feeling it today?", "Hmm, what's on your mind?"]],
+  [/^(oo+f+|yikes+|ouch+|ow+|owie)$/, "sympathy", ["Oof, that doesn't sound good. 😬", "Yikes! You okay?"]],
+  [/^(wo+a+h*|whoa+|wo+w+|omg+|oh my god|oh my gosh|no way|sheesh+|dang+|damn+|holy cow|holy moly)$/, "amazed", ["I know, right?! 🤯", "Wild, huh?", "Right?!"]],
+  [/^((ha)+h?|(he)+h?|(hi){2,}|lol+|lmao+|lmfao+|rofl+|xd+|kek|haha+)$/, "amused", ["😂 Glad that made you laugh!", "Haha! 😄", "😆"]],
+  [/^(nice+|cool+|sweet+|neat+|awesome+|great+|perfect+|epic+|dope+|sick+|fire|lit|w|gg|poggers|pog|slay)$/, "pleased", ["Right? 😎", "Nice! 🙌", "Glad you like it!"]],
+  [/^(rip|sad|sadge|no+o+|nuu+|\):|:\(|:'\()$/, "sad", ["Aw, no. 😢 What happened?", "That's sad. Want to talk about it?"]],
+  [/^(yu+m+|yummy|mm+ yum|delicious|tasty)$/, "happy", ["Yum! What are you eating? 😋"]],
+  [/^(oops+|whoops+|my b|oopsie)$/, "sheepish", ["Haha, no worries! 😊", "It happens!"]],
+  [/^(huh+|wha+t?\?+|eh\?|wut|wat)$/, "confused", ["Huh? Did I say something confusing? Ask me again another way."]],
+  [/^(idc|whatever|w\/e|k|kk|ok then)$/, "indifferent", ["Okay. 😐 Something on your mind?", "Alright then."]],
+  [/^(sigh+|\*sigh\*|haiz+|phew+|pfft+)$/, "tired", ["Long day? 😮‍💨", "Phew. Want to talk about it?"]],
+];
+function expressionReply(c, text) {
+  const t = squash(text).replace(/[.!?~]+$/, "").replace(/!+/g, "");
+  if (t.split(/\s+/).length > 3) return null;
+  for (const [rx, feeling, replies] of EXPRESSIONS) if (rx.test(t)) {
+    c.mood = { feeling, at: Date.now() };
+    return { text: pickOne(replies), conf: 1, match: "expression · " + feeling, feeling };
+  }
+  return null;
+}
+
+// Feeling words → emotions. Each emotion has replies for when it's about you, and a strong (very/so/!!!) version.
+const EMOTIONS = {
+  happy:    { pos: true,  words: "happy glad good great amazing awesome fantastic wonderful cheerful joyful fun nice chill okay ok fine alright", emoji: /😀|😃|😄|😁|😊|🙂|😎/,
+              reply: ["That's great to hear! 😊 What's making you feel good?", "Love that! What's going on?"], strong: ["YES! That's awesome! 🎉 Tell me everything!"] },
+  excited:  { pos: true,  words: "excited pumped hyped stoked thrilled cant wait can't wait", emoji: /🤩|🥳|🎉/,
+              reply: ["Ooh, exciting! What's coming up? 🤩", "That sounds exciting! Tell me more!"], strong: ["AHHH that's so exciting!! 🎉 What is it?!"] },
+  proud:    { pos: true,  words: "proud accomplished won achieved passed aced nailed", emoji: /🏆|🥇/,
+              reply: ["You should be proud! 🏆 What did you do?", "Nice work! Tell me about it!"], strong: ["That's HUGE! So proud of you! 🏆"] },
+  grateful: { pos: true,  words: "grateful thankful blessed lucky appreciate", emoji: /🙏/,
+              reply: ["That's a really nice feeling. 😊 What are you grateful for?"], strong: ["Aww, that's beautiful. 💖"] },
+  loved:    { pos: true,  words: "loved love adore", emoji: /❤|💖|💕|🥰|😍/,
+              reply: ["Aww, that's so nice. 💖"], strong: ["That's so sweet! 💖💖"] },
+  better:   { pos: true,  words: "better relieved calmer recovered", emoji: /😌/,
+              reply: ["I'm really glad you're feeling better! 😊"], strong: ["So glad you're feeling better! 💪"] },
+  sad:      { pos: false, words: "sad down unhappy upset depressed miserable crying cry cried heartbroken hurt blue gloomy awful terrible horrible bad crappy rough sucks", emoji: /😢|😭|😞|☹|🙁|😔|💔/,
+              reply: ["I'm sorry you're feeling down. 💙 Want to talk about what happened?", "That sounds hard. I'm here. What's going on?"], strong: ["I'm really sorry. That sounds really hard. 💙 I'm here for you. Do you want to tell me about it? If it's a lot, talking to someone you trust can help too."] },
+  lonely:   { pos: false, words: "lonely alone isolated left out ignored nobody", emoji: null,
+              reply: ["I'm sorry you feel lonely. 💙 I'm here to talk. Is there someone you could message today, even just to say hi?"], strong: ["That sounds really lonely. 💙 You matter. I'm here, and reaching out to someone you trust could really help."] },
+  angry:    { pos: false, words: "angry mad furious pissed annoyed irritated frustrated hate rage raging", emoji: /😡|🤬|😠|😤/,
+              reply: ["That sounds frustrating. 😤 What happened?", "Ugh, I get it. Want to vent? I'm listening."], strong: ["Whoa, you sound really mad. 😤 Take a breath. What happened?"] },
+  scared:   { pos: false, words: "scared afraid terrified frightened spooked creeped", emoji: /😨|😱|😰/,
+              reply: ["That sounds scary. 😟 You're okay right now. What's scaring you?"], strong: ["That sounds really scary. 😟 If you're in danger, tell an adult or call for help. Otherwise, I'm here. What's going on?"] },
+  anxious:  { pos: false, words: "anxious nervous worried stressed stress overwhelmed panicking panic tense uneasy", emoji: /😬|😟/,
+              reply: ["That sounds stressful. 😟 Try one slow breath: in for 4, hold for 4, out for 4. What's worrying you?", "Being nervous is normal. What's coming up?"], strong: ["That's a lot. 💙 Let's slow down: one deep breath. Then tell me the one thing worrying you most."] },
+  tired:    { pos: false, words: "tired exhausted sleepy drained worn burnt burned", emoji: /😴|🥱|😪/,
+              reply: ["Sounds like you need some rest. 😴 Long day?", "Rest up! Even a short break helps."], strong: ["You sound totally wiped out. 😴 Please get some sleep if you can!"] },
+  bored:    { pos: false, words: "bored boring dull", emoji: /🥱/,
+              reply: ["Bored? Want a joke, a riddle, or a fun fact? 😄", "Let's fix that! Ask me for a riddle!"], strong: ["SO bored? Okay, emergency riddle: what has keys but can't open locks? 🎹"] },
+  sick:     { pos: false, words: "sick ill nauseous headache fever cold flu", emoji: /🤒|🤢|🤮|🤧/,
+              reply: ["Oh no, feel better soon! 🤒 Rest and drink lots of water."], strong: ["You sound really sick. 🤒 Rest up, and tell an adult or see a doctor if it gets worse."] },
+  confused: { pos: false, words: "confused lost puzzled", emoji: /😕|🤔|😵/,
+              reply: ["What's confusing you? Maybe I can help. 🤔"], strong: ["Totally lost? Let's break it down. What part makes no sense?"] },
+  embarrassed: { pos: false, words: "embarrassed ashamed awkward cringe humiliated", emoji: /😳|🫣/,
+              reply: ["Oof, that happens to everyone. 😳 Most people forget way faster than you think."], strong: ["That sounds super awkward, but trust me, everyone has moments like that. 💙"] },
+  jealous:  { pos: false, words: "jealous envious", emoji: null,
+              reply: ["Feeling jealous is normal. It usually means you want something too. What is it?"], strong: ["That's a tough feeling. What's making you jealous?"] },
+};
+const NEGATE = /^(not|never|no|dont|don't|isnt|isn't|aint|ain't|wasnt|wasn't|arent|aren't|cant|can't|nt|barely|hardly)$/;
+const BOOST = /^(so|very|really|super|extremely|too|totally|soo|sooo|incredibly|insanely|hella|mega|ultra)$/;
+function detectFeeling(text) {
+  const raw = text.trim(), s = squash(raw).replace(/[^a-z0-9'\s]/g, " ");
+  const ws = s.split(/\s+/).filter(Boolean).map(w => w.replace(/'/g, ""));
+  const scores = {};
+  let strong = /!{2,}/.test(raw) || (raw.length > 3 && raw === raw.toUpperCase() && /[A-Z]{3}/.test(raw)) || /(.)\1{2,}/.test(raw.toLowerCase());
+  for (const [name, e] of Object.entries(EMOTIONS)) {
+    const lex = e.words.split(" ").map(w => w.replace(/'/g, ""));
+    ws.forEach((w, i) => {
+      if (!lex.includes(w)) return;
+      const before = ws.slice(Math.max(0, i - 3), i);
+      const negated = before.some(b => NEGATE.test(b));
+      if (before.some(b => BOOST.test(b))) strong = true;
+      const target = negated ? (e.pos ? "sad" : "happy") : name;   // "not happy" → sad, "not sad" → okay
+      scores[target] = (scores[target] || 0) + (negated ? 0.8 : 1);
+    });
+    if (e.emoji && e.emoji.test(raw)) scores[name] = (scores[name] || 0) + 1;
+  }
+  const best = Object.entries(scores).sort((a, b) => b[1] - a[1])[0];
+  if (!best) return null;
+  const t = s.replace(/'/g, "");
+  const about = /\b(you|youre|ur|u|yourself|nova)\b/.test(t) && !/\b(i|im|me|my)\b/.test(t) ? "nova"
+    : /^(i|im|i am|ive|me|my|feeling|feel|so|really|kinda|kind of)\b/.test(t) || /\b(i feel|im feeling|i am feeling|makes me|made me)\b/.test(t) ? "you" : "thing";
+  const negated = ws.some(w => NEGATE.test(w));
+  return { feeling: best[0], strong, about, negated };
+}
+function feelingReply(c, text) {
+  const f = detectFeeling(text);
+  if (!f) return null;
+  const e = EMOTIONS[f.feeling], t = squash(text).replace(/'/g, "");
+  const prev = c.mood;
+  c.mood = { feeling: f.feeling, at: Date.now() };
+  const out = (txt) => ({ text: txt, conf: 1, match: "feeling · " + f.feeling + (f.strong ? " (strong)" : ""), feeling: f.feeling });
+  if (f.about === "nova") {
+    if (/\b(hate|annoying|dumb|stupid|useless|bad|suck|sucks|boring|mean)\b/.test(t) && !f.negated) return out(pickOne(["Ouch. 😢 Sorry I let you down. Tell me what I got wrong and I'll try to do better.", "That hurts my circuits a little. 😔 What did I do wrong?"]));
+    if (e.pos) return out(pickOne(["Aww, thank you! 😊 You made my day.", "You're making me blush! 🥹", "Thanks! You're pretty great yourself."]));
+  }
+  let m;
+  if (f.about !== "nova" && (m = t.match(/\bi\s+(?:really\s+|so\s+|just\s+)?(hate|cant stand|dislike|despise)\s+(.{2,40})$/)) && !/^(you|u|myself|me|my life|everything|everyone|it here)$/.test(m[2])) {
+    const thing = m[2].replace(/[.!?]+$/, "");
+    const u = (brain.user = brain.user || {}); u.hates = u.hates || [];
+    if (!u.hates.includes(thing)) { u.hates.push(thing); saveBrain(); } // remembers your opinions
+    return out(pickOne([`Not a fan of ${thing}, huh? What don't you like about it?`, `Ugh, ${thing}. What's the worst part?`]));
+  }
+  // feeling better after feeling bad earlier in this chat
+  if (prev && !EMOTIONS[prev.feeling]?.pos && e.pos && Date.now() - prev.at < 30 * 60000 && f.about === "you")
+    return out(pickOne(["I'm really glad you're feeling better! 😊", "Yay, that's so good to hear after earlier! 💙"]));
+  if (f.about === "thing" && !/^(so|really|super|very)\b/.test(t)) {
+    // "this game is awesome", "school sucks"
+    return out(e.pos ? pickOne(["Sounds awesome! 😄", "Nice! I love that for you.", "That's great!"]) : pickOne(["That sounds rough. 😕 What happened?", "Ugh, that's no fun. Want to talk about it?"]));
+  }
+  return out(pickOne(f.strong && e.strong ? e.strong : e.reply));
+}
+function quickReply(c, text) {
+  const t = text.trim().toLowerCase();
+  const yours = c.messages.filter(m => m.role === "you"), mine = c.messages.filter(m => m.role === "ai");
+  const lastAi = mine[mine.length - 1];
+  if (/^(another( one)?|one more|again|more|next|do another|tell me another( one)?|give me another( one)?)[.!?]*$/.test(t)) {
+    if (lastAi && lastAi.from) { const m = allMemories().find(x => x.q === lastAi.from); if (m) return { text: pick(m), conf: 1, match: "another one", from: m.q }; }
+    return { text: "Another what? Ask for a joke, a riddle or a fun fact and I'll keep them coming.", conf: 1, match: "another one" };
+  }
+  const recall = chatMemory(c, text);
+  if (recall) return recall;
+  const fix = correction(c, text);
+  if (fix) return fix;
+  const expr = expressionReply(c, text);
+  if (expr) return expr;
+  if (/^(what'?s|whats|what is) the answer[.!?]*$/.test(t) && lastAi && /\(([^)]+)\)/.test(lastAi.text))
+    return { text: "The answer is " + lastAi.text.match(/\(([^)]+)\)/)[1].replace(/!$/, "") + "!", conf: 1, match: "riddle answer" };
+  if (!/[a-z0-9]/.test(t)) {                                                  // emojis and punctuation only
+    if (/😂|🤣|😆|😹|lol/.test(t)) return { text: "😂 Glad something's funny!", conf: 1, match: "emoji" };
+    if (/👍|👌|✅/.test(t)) return { text: "👍", conf: 1, match: "emoji" };
+    if (/❤|💖|💕|🥰|😍/.test(t)) return { text: "❤️ Aww.", conf: 1, match: "emoji" };
+    if (/😢|😭|😞|☹|🙁/.test(t)) return { text: "Hey, what's wrong? You can tell me.", conf: 1, match: "emoji" };
+    if (/😡|🤬|😠/.test(t)) return { text: "Whoa, you seem mad. What happened?", conf: 1, match: "emoji" };
+    if (/\?/.test(t)) return { text: "Confused? Ask me again in a different way and I'll try.", conf: 1, match: "punctuation" };
+    if (/\.\.\./.test(t)) return { text: "Cat got your tongue? 😄", conf: 1, match: "punctuation" };
+    return { text: "Ha, not sure what that means, but I like it.", conf: 1, match: "emoji" };
+  }
+  if (/^[a-z]{6,}$/.test(t) && !/[aeiouy]/.test(t.slice(1)) || /^(asdf|qwer|zxcv|jkl|hjkl)/.test(t))
+    return { text: "That looks like a keyboard smash. 😄 What did you mean?", conf: 1, match: "keyboard smash" };
+  return null;
+}
+async function poolPick(type) {
+  try { return (await (await fetch("/api/self/pool?type=" + type)).json()).text || null; } catch { return null; }
+}
+async function selfMatch(q) {
+  try { return await (await fetch("/api/self/match?q=" + encodeURIComponent(q))).json(); } catch { return null; }
+}
+async function webSearch(q, full) {
+  try { const r = await fetch("/api/web?q=" + encodeURIComponent(q) + (full ? "&full=1" : "")); return await r.json(); }
+  catch { return { ok: false, reason: "offline" }; }
+}
+function cleanQuery(text) {
+  let q = text.trim().replace(/[?!.]+$/, "");
+  q = q.replace(/^(hey|hi|ok|okay|so|um|please)[, ]+/i, "")
+       .replace(/^(can you |could you |do you know |please )?(tell me |explain |describe )?(about |what |who |where |when |why |how )?/i, (m, a, b, c) => (c && /about/i.test(c) ? "" : (c || "")))
+       .replace(/^(what|who|where|when)\s+(is|are|was|were)\s+(a |an |the )?/i, "")
+       .replace(/^(define|meaning of|definition of)\s+/i, "");
+  return q.trim() || text;
+}
+const NUMWORDS = { zero: 0, one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10, eleven: 11, twelve: 12, thirteen: 13, fourteen: 14, fifteen: 15, sixteen: 16, seventeen: 17, eighteen: 18, nineteen: 19, twenty: 20, thirty: 30, forty: 40, fifty: 50, sixty: 60, seventy: 70, eighty: 80, ninety: 90, hundred: 100, thousand: 1000, million: 1000000 };
+const fmt = (v) => (Math.round(v * 1e10) / 1e10).toLocaleString("en-US", { maximumFractionDigits: 10 });
+function calc(text) {
+  let t = " " + text.toLowerCase().replace(/[?!]+/g, " ").replace(/,(?=\d{3})/g, "") + " ";
+  t = t.replace(/\b(what(?:'?s| is| are)|calculate|calc|compute|solve|how much is|whats|tell me|please|equals?|=)\b/g, " ");
+  t = t.replace(/\b(zero|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety|hundred|thousand|million)\b/g, (w) => " " + NUMWORDS[w] + " ");
+  let m;
+  if ((m = t.match(/^\s*is\s+(\d+)\s+(?:a\s+)?prime(?:\s+number)?\s*$/))) {
+    const n = Number(m[1]); let p = n > 1; for (let i = 2; i * i <= n; i++) if (n % i === 0) { p = false; break; }
+    if (p) return `Yes, ${n} is a prime number. It can only be divided by 1 and itself.`;
+    let d = 2; while (n % d) d++;
+    return n < 2 ? `No, ${n} isn't a prime number.` : `No, ${n} isn't prime. It can be divided by ${d} (${d} × ${n / d} = ${n}).`;
+  }
+  if ((m = t.match(/^\s*(?:the\s+)?square\s*root\s+of\s+(-?\d+(?:\.\d+)?)\s*$/))) return `The square root of ${m[1]} is ${fmt(Math.sqrt(Number(m[1])))}.`;
+  if ((m = t.match(/^\s*(?:the\s+)?cube\s*root\s+of\s+(-?\d+(?:\.\d+)?)\s*$/))) return `The cube root of ${m[1]} is ${fmt(Math.cbrt(Number(m[1])))}.`;
+  if ((m = t.match(/^\s*half\s+of\s+(\d+(?:\.\d+)?)\s*$/))) return `Half of ${m[1]} is ${fmt(Number(m[1]) / 2)}.`;
+  if ((m = t.match(/^\s*(?:double|twice)\s+(\d+(?:\.\d+)?)\s*$/))) return `Double ${m[1]} is ${fmt(Number(m[1]) * 2)}.`;
+  if ((m = t.match(/^\s*(\d+(?:\.\d+)?)\s*(?:%|percent)\s+of\s+(\d+(?:\.\d+)?)\s*$/))) return `${m[1]}% of ${m[2]} is ${fmt(Number(m[1]) * Number(m[2]) / 100)}.`;
+  let e = t.replace(/\bsquared\b/g, "**2").replace(/\bcubed\b/g, "**3")
+    .replace(/\bto the power of\b|\bto the\b|\bpower of\b|\braised to\b/g, "**").replace(/\^/g, "**")
+    .replace(/\bplus\b|\badd\b/g, "+").replace(/\bminus\b|\btake away\b|\bsubtract\b/g, "-")
+    .replace(/\btimes\b|\bmultiplied by\b|\bmultiply by\b|×/g, "*").replace(/(\d)\s*x\s*(\d)/g, "$1*$2")
+    .replace(/\bdivided by\b|\bover\b|÷/g, "/").replace(/\b(th|st|nd|rd)\b/g, "").replace(/\s+/g, "");
+  if (!/^[\d.+\-*/()%]+$/.test(e) || !/\d[+\-*/%]/.test(e) || /\*\*\*/.test(e)) return null;
+  try {
+    const v = Function('"use strict"; return (' + e + ")")();
+    if (typeof v !== "number" || !isFinite(v)) return null;
+    const shown = e.replace(/\*\*/g, "^").replace(/\*/g, " × ").replace(/\//g, " ÷ ").replace(/\+/g, " + ").replace(/(\d)-/g, "$1 − ");
+    return `${shown} = ${fmt(v)}`;
+  } catch { return null; }
+}
+function openChat(id) { current = id; showView("chat"); renderThread(); renderChats(); setTitle(); closeSideMobile(); }
+function newChat() { current = null; showView("chat"); renderThread(); renderChats(); setTitle(); closeSideMobile(); input.focus(); }
+function saveChats() { persist("chats", chats); }
+
+// ================= Brain view =================
+function saveBrain() { persist("brain", brain); renderBrain(); renderIdentity(); }
+function flash(el, msg) { el.textContent = msg; clearTimeout(el._t); el._t = setTimeout(() => (el.textContent = ""), 2400); }
+let editing = -1;
+function renderBrain() {
+  $("sMem").textContent = memCount();
+  const vocab = new Set(); for (const m of brain.memories) for (const w of words(m.q + " " + m.a)) vocab.add(w);
+  $("sWords").textContent = vocab.size;
+  $("sChats").textContent = chats.length;
+  $("sLearned").textContent = brain.learned || 0;
+  const q = $("memSearch").value.trim().toLowerCase();
+  const box = $("mems"); box.textContent = "";
+  const rows = activeMems().map((m, i) => [m, i]).reverse().filter(([m]) => !q || (m.q + " " + m.a).toLowerCase().includes(q));
+  if (!rows.length) { const d = document.createElement("div"); d.className = "none"; d.textContent = q ? "No memories match that search." : "No memories yet. Teach it something above."; box.append(d); }
+  for (const [m, i] of rows) {
+    const el = document.createElement("div"); el.className = "mem" + (editing === i ? " editing" : "");
+    if (editing === i) {
+      const qi = document.createElement("textarea"); qi.className = "input"; qi.value = m.q; qi.rows = 2;
+      const ai = document.createElement("textarea"); ai.className = "input"; ai.value = m.a; ai.rows = 2;
+      const r = document.createElement("div"); r.className = "row";
+      const sv = document.createElement("button"); sv.className = "btn primary"; sv.type = "button"; sv.textContent = "Save";
+      sv.onclick = () => { if (qi.value.trim() && ai.value.trim()) { m.q = qi.value.trim(); m.a = ai.value.trim(); } editing = -1; saveBrain(); };
+      const cn = document.createElement("button"); cn.className = "btn"; cn.type = "button"; cn.textContent = "Cancel";
+      cn.onclick = () => { editing = -1; renderBrain(); };
+      r.append(sv, cn);
+      el.style.gridTemplateColumns = "1fr"; el.append(qi, ai, r);
+    } else {
+      const qd = document.createElement("div"); qd.className = "q"; qd.textContent = m.q;
+      const ad = document.createElement("div"); ad.className = "a"; ad.textContent = "→ " + m.a;
+      const acts = document.createElement("div"); acts.className = "acts";
+      const ed = document.createElement("button"); ed.type = "button"; ed.textContent = "Edit"; ed.onclick = () => { editing = i; renderBrain(); };
+      const x = document.createElement("button"); x.type = "button"; x.className = "x"; x.textContent = "Forget";
+      x.onclick = () => { activeMems().splice(i, 1); editing = -1; saveBrain(); };
+      acts.append(ed, x); el.append(qd, ad, acts);
+    }
+    box.append(el);
+  }
+}
+// ----- Main brain switch + custom brain -----
+function renderMain() {
+  for (const d of custom().docs) if (!("qa" in d)) { const p = parseQA(d.text); d.text = p.rest; d.qa = p.qa; } // texts added before exact replies existed
+  const on = mainOn();
+  $("mainOn").checked = on;
+  $("mainCard").classList.toggle("on", on);
+  $("mainSub").textContent = on ? "On: it answers from everything it knows, its research and the web."
+    : "Off: it ignores everything it knows and only uses your custom brain below. Flip it back on anytime; nothing is deleted.";
+  $("customCard").hidden = on;
+  document.querySelector(".teach-card").classList.toggle("custom-card", !on);
+  $("teachWhere").textContent = on ? "Give it a question and the answer it should say. It saves to Nova's brain." : "Give it a question and the answer it should say. It saves to your custom brain.";
+  $("memHead").textContent = on ? "Memories" : "Custom brain memories";
+  const tag = document.querySelector(".logo span"); tag.textContent = on ? "LOCAL" : "CUSTOM"; tag.classList.toggle("custom", !on);
+  const box = $("docs"); box.textContent = "";
+  for (const [i, d] of custom().docs.entries()) {
+    const el = document.createElement("div"); el.className = "doc";
+    const ic = document.createElement("span"); ic.className = "ic"; ic.textContent = (d.name.split(".").pop() || "txt").slice(0, 4).toUpperCase();
+    if (!/\.\w{1,4}$/.test(d.name)) ic.textContent = "TXT";
+    const info = document.createElement("div"); info.style.minWidth = "0";
+    const nm = document.createElement("div"); nm.className = "nm"; nm.textContent = d.name;
+    const sz = document.createElement("div"); sz.className = "sz"; sz.textContent = [d.qa && d.qa.length ? `${d.qa.length.toLocaleString()} exact repl${d.qa.length === 1 ? "y" : "ies"}` : "", d.text ? `${docChunks(d).length.toLocaleString()} sentences it can answer from` : ""].filter(Boolean).join(" · ") || "empty";
+    info.append(nm, sz);
+    const x = document.createElement("button"); x.type = "button"; x.textContent = "Remove"; x.setAttribute("aria-label", "Remove " + d.name);
+    x.onclick = () => { custom().docs.splice(i, 1); saveBrain(); renderMain(); };
+    el.append(ic, info, x); box.append(el);
+  }
+}
+$("tq").addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); $("ta").focus(); } });
+$("mainOn").addEventListener("change", (e) => { brain.useMain = e.target.checked; saveBrain(); renderMain(); });
+// Exact replies inside a text:  "hi -> no"   or   "Q: hi" with "A: no" on the next line
+// Repeat rule:  "nova x3+ -> shut up idiot"  = once you've said "nova" 3 or more times in a chat,
+// every message with "nova" in it gets that reply.
+function parseRule(q, a) {
+  const m = q.match(/^(.+?)\s+x\s*(\d+)\s*\+$/i);
+  return m ? { word: m[1].trim().toLowerCase(), n: Number(m[2]), a } : null;
+}
+function countWord(s, w) {
+  const esc = w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  return (String(s).match(new RegExp("(^|[^a-z0-9])" + esc + "(?=$|[^a-z0-9])", "gi")) || []).length;
+}
+function ruleReply(c, text) {
+  for (const d of custom().docs) for (const r of d.rules || []) {
+    if (!countWord(text, r.word)) continue;
+    const said = c.messages.filter(m => m.role === "you").reduce((n, m) => n + countWord(m.text, r.word), 0); // includes this message
+    if (said >= r.n) return { r, said };
+  }
+  return null;
+}
+function parseQA(text) {
+  const qa = [], rest = [], rules = [];
+  const lines = String(text).replace(/\r/g, "").split("\n");
+  const Q = /^\s*(?:q|question|you|me|user|if i say|when i say)\s*[:：]\s*(.+)$/i;
+  const A = /^\s*(?:a|answer|ai|nova|bot|it says|reply)\s*[:：]\s*(.+)$/i;
+  const ARROW = /^\s*(.+?)\s*(?:->|=>|→)\s*(.+?)\s*$/;
+  for (let i = 0; i < lines.length; i++) {
+    const l = lines[i];
+    if (/^\s*#/.test(l)) continue; // # lines are notes for you, Nova ignores them
+    const q = l.match(Q);
+    if (q) {
+      let j = i + 1; while (j < lines.length && !lines[j].trim()) j++;
+      const a = j < lines.length && lines[j].match(A);
+      if (a) { qa.push({ q: q[1].trim(), a: a[1].trim() }); i = j; continue; }
+    }
+    const ar = l.match(ARROW);
+    if (ar && ar[1].length <= 200) {
+      const rule = parseRule(ar[1].trim(), ar[2].trim());
+      if (rule) rules.push(rule); else qa.push({ q: ar[1].trim(), a: ar[2].trim() });
+      continue;
+    }
+    rest.push(l);
+  }
+  return { qa, rules, rest: rest.join("\n").trim() };
+}
+function addDoc(name, text) {
+  text = String(text || "").trim(); if (!text) return false;
+  const { qa, rules, rest } = parseQA(text.slice(0, 2000000));
+  custom().docs.push({ name: name || "Text " + (custom().docs.length + 1), text: rest, qa, rules, at: Date.now() });
+  return true;
+}
+$("addDoc").onclick = () => {
+  if (!addDoc($("docName").value.trim(), $("docText").value)) { flash($("docToast"), "Paste some text first."); return; }
+  const d = custom().docs[custom().docs.length - 1];
+  $("docName").value = ""; $("docText").value = ""; saveBrain(); renderMain();
+  flash($("docToast"), "Added" + (d.qa.length ? ` with ${d.qa.length} exact repl${d.qa.length === 1 ? "y" : "ies"}` : "") + ". Try it in a chat!");
+};
+$("docFile").onchange = async (e) => {
+  let added = 0, mems = 0;
+  for (const f of e.target.files) {
+    const text = await f.text();
+    if (/\.json$/i.test(f.name)) {
+      try { const b = JSON.parse(text); if (Array.isArray(b.memories)) { for (const m of b.memories) if (m && m.q && m.a) { custom().memories.push({ q: String(m.q), a: String(m.a) }); mems++; } continue; } } catch {}
+    }
+    if (addDoc(f.name, text)) added++;
+  }
+  e.target.value = ""; saveBrain(); renderMain();
+  flash($("docToast"), added || mems ? `Added ${added ? added + " file" + (added > 1 ? "s" : "") : ""}${added && mems ? " and " : ""}${mems ? mems + " memories" : ""}.` : "Those files were empty.");
+};
+$("aiName").addEventListener("input", (e) => { brain.name = e.target.value; saveBrain(); });
+$("memSearch").addEventListener("input", renderBrain);
+$("webOn").addEventListener("change", (e) => { brain.web = e.target.checked; saveBrain(); });
+$("selfOn").addEventListener("change", (e) => { brain.selfLearning = e.target.checked; saveBrain(); setTimeout(pollSelf, 600); });
+$("teachBtn").onclick = () => {
+  const q = $("tq").value.trim(), a = $("ta").value.trim();
+  if (!q || !a) { flash($("toast"), "Fill in both boxes first."); return; }
+  activeMems().push({ q, a }); brain.learned = (brain.learned || 0) + 1;
+  $("tq").value = ""; $("ta").value = ""; saveBrain(); flash($("toast"), "Learned.");
+};
+$("exportBrain").onclick = () => {
+  const blob = new Blob([JSON.stringify(brain, null, 2)], { type: "application/json" });
+  const a = document.createElement("a"); a.href = URL.createObjectURL(blob);
+  a.download = aiName().toLowerCase().replace(/[^a-z0-9]+/g, "-") + "-brain.json"; a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+};
+$("importFile").onchange = async (e) => {
+  const f = e.target.files[0]; if (!f) return;
+  try {
+    const b = JSON.parse(await f.text());
+    if (!Array.isArray(b.memories)) throw 0;
+    brain = { name: String(b.name || "Nova"), learned: Number(b.learned) || 0, memories: b.memories.filter(m => m && m.q && m.a).map(m => ({ q: String(m.q), a: String(m.a) })) };
+    $("aiName").value = brain.name; saveBrain(); $("brainHint").textContent = `Loaded ${brain.memories.length} memories from ${f.name}.`;
+  } catch { $("brainHint").textContent = "That file isn't a saved brain. Use a file made with Download brain."; }
+  e.target.value = "";
+};
+$("resetBrain").onclick = function () {
+  if (this.dataset.armed) {
+    brain = freshBrain(); $("aiName").value = brain.name; installPack().then(saveBrain);
+    this.textContent = "Reset to starter"; delete this.dataset.armed; $("brainHint").textContent = "Brain reset to the starter memories.";
+    return;
+  }
+  this.dataset.armed = "1"; this.textContent = "Click again to erase everything it learned";
+  setTimeout(() => { this.textContent = "Reset to starter"; delete this.dataset.armed; }, 3500);
+};
+
+// ================= Shell =================
+function showView(v) {
+  view = v;
+  $("chatView").hidden = v !== "chat"; $("brainView").hidden = v !== "brain"; $("mindView").hidden = v !== "mind"; $("liveView").hidden = v !== "live";
+  if (v === "brain") renderBrain();
+  if (v === "mind") { pollSelf(); pollOwn(); }
+  if (v === "brain") { checkLLM(); renderWeb(); renderGuides(); }
+  if (v === "live") pollLive();
+  $("openLive").classList.toggle("active", v === "live");
+  $("openMind").classList.toggle("active", v === "mind");
+  renderChats(); setTitle();
+}
+$("openBrain").onclick = () => { showView("brain"); closeSideMobile(); };
+$("openMind").onclick = () => { showView("mind"); closeSideMobile(); };
+$("openLive").onclick = () => { showView("live"); closeSideMobile(); };
+
+// ================= Live view: the raw output of what it reads and searches =================
+const liveItems = [];             // newest last
+let liveAfter = 0, livePaused = false, liveFilter = "All", liveShownId = 0, liveLastShow = 0, typer = null, liveOk = null;
+const srcClass = (s) => String(s || "").toLowerCase().replace(/[^a-z]+/g, "-");
+const LIVE_FILTERS = ["All", "Wikipedia", "Dictionary", "Trivia", "Fun", "Web search"];
+const passes = (it) => liveFilter === "All" || (liveFilter === "Fun" ? /fun|joke|advice/i.test(it.source) : it.source === liveFilter);
+const clock = (t) => new Date(t).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+for (const f of LIVE_FILTERS) {
+  const b = document.createElement("button"); b.type = "button"; b.className = "chip" + (f === "All" ? " on" : ""); b.textContent = f;
+  b.onclick = () => { liveFilter = f; [...$("liveFilters").children].forEach(c => c.classList.toggle("on", c === b)); renderStream(); const last = [...liveItems].reverse().find(passes); if (last) showOnScreen(last, true); };
+  $("liveFilters").append(b);
+}
+async function pollLive() {
+  try {
+    const r = await (await fetch("/api/self/live?after=" + liveAfter, { cache: "no-store" })).json();
+    liveOk = true;
+    if (r.items.length) {
+      for (const it of r.items) liveItems.push(it);
+      if (liveItems.length > 300) liveItems.splice(0, liveItems.length - 300);
+      liveAfter = r.items[r.items.length - 1].id;
+      renderStream(r.items.map(i => i.id));
+    }
+    liveReading = r.reading || [];
+  } catch { liveOk = false; }
+  renderLiveStatus();
+  // Show the newest matching item on the big screen, at most every 2.5s so the text can be read
+  const newest = [...liveItems].reverse().find(passes);
+  if (!livePaused && newest && newest.id !== liveShownId && Date.now() - liveLastShow > 2500) showOnScreen(newest);
+}
+let liveReading = [];
+function renderLiveStatus() {
+  const on = !!(mind && mind.nonstop && mind.on);
+  $("onAir").classList.toggle("paused", livePaused || !liveOk);
+  $("liveStatus").textContent = liveOk === false ? "The server is off. Start it with start.bat."
+    : livePaused ? "Paused. The stream keeps recording below; press Resume to follow it again."
+    : liveReading.length ? `Reading about ${listify(liveReading.slice(0, 2))} right now…`
+    : on ? "Researching non-stop. Output appears here as it comes in."
+    : "Showing what it learns and searches. Turn on Non-stop research on the Mind page to see a lot more.";
+}
+function showOnScreen(it, instant) {
+  liveShownId = it.id; liveLastShow = Date.now();
+  const media = $("scrMedia"); media.textContent = "";
+  if (it.image && /^https:\/\//.test(it.image)) {
+    const img = document.createElement("img"); img.src = it.image; img.alt = it.title; img.referrerPolicy = "no-referrer";
+    img.onerror = () => { media.textContent = ""; const s = document.createElement("span"); s.textContent = (it.title[0] || "?").toUpperCase(); media.append(s); };
+    media.append(img);
+  } else { const s = document.createElement("span"); s.textContent = { Dictionary: "Aa", Trivia: "?", "Web search": "⌕", Jokes: "☺", Advice: "✦" }[it.source] || (it.title[0] || "?").toUpperCase(); media.append(s); }
+  const src = $("scrSource"); src.className = "src " + srcClass(it.source); src.textContent = it.source;
+  $("scrFrom").textContent = it.from ? (it.kind === "search" ? it.from : "because of " + it.from) : "";
+  $("scrTime").textContent = clock(it.at);
+  $("scrTitle").textContent = it.title;
+  const link = $("scrLink"); link.hidden = !(it.url && /^https:\/\//.test(it.url)); if (!link.hidden) link.href = it.url;
+  const scr = $("screen"); scr.classList.remove("flash"); void scr.offsetWidth; scr.classList.add("flash");
+  const p = $("scrText"); clearInterval(typer);
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (instant || reduce) { p.textContent = it.text; return; }
+  let i = 0; const cur = document.createElement("span"); cur.className = "cursor";
+  p.textContent = ""; const txt = document.createTextNode(""); p.append(txt, cur);
+  typer = setInterval(() => { i = Math.min(it.text.length, i + 4); txt.data = it.text.slice(0, i); if (i >= it.text.length) { clearInterval(typer); cur.remove(); } }, 16);
+  [...$("stream").children].forEach(r => r.classList.toggle("sel", Number(r.dataset.id) === it.id));
+}
+function renderStream(freshIds = []) {
+  const box = $("stream"); box.textContent = "";
+  const rows = liveItems.filter(passes).slice(-120).reverse();
+  if (!rows.length) { const d = document.createElement("div"); d.className = "none"; d.style.padding = "14px"; d.textContent = "Nothing yet. New output shows up here within a few seconds."; box.append(d); return; }
+  for (const it of rows) {
+    const b = document.createElement("button"); b.type = "button"; b.dataset.id = it.id;
+    b.className = "srow" + (freshIds.includes(it.id) ? " fresh" : "") + (it.id === liveShownId ? " sel" : "");
+    const tm = document.createElement("time"); tm.textContent = clock(it.at).slice(0, 5);
+    const s = document.createElement("span"); s.className = "src " + srcClass(it.source); s.textContent = it.source;
+    const t = document.createElement("span"); t.className = "t";
+    const bt = document.createElement("b"); bt.textContent = it.title; const sp = document.createElement("span"); sp.textContent = " · " + it.text;
+    t.append(bt, sp); b.append(tm, s, t);
+    b.onclick = () => { livePaused = true; $("livePause").textContent = "Resume"; showOnScreen(it, true); renderLiveStatus(); $("screen").scrollIntoView({ behavior: "smooth", block: "nearest" }); };
+    box.append(b);
+  }
+}
+$("livePause").onclick = () => {
+  livePaused = !livePaused; $("livePause").textContent = livePaused ? "Resume" : "Pause";
+  if (!livePaused) { liveLastShow = 0; pollLive(); }
+  renderLiveStatus();
+};
+setInterval(() => { if (view === "live") pollLive(); }, 1200);
+
+// ----- Terminal: live code output (every request, response and brain step) -----
+let termAfter = 0, termPaused = false, termCount = 0, termLast = 0;
+const TAGS = { req: "GET", res: "200", mem: "MEM", file: "FILE", queue: "QUEUE", think: "THINK", match: "MATCH", warn: "WARN", err: "ERR", own: "NEURAL", llm: "MODEL" };
+async function pollConsole() {
+  if (termPaused) return;
+  try {
+    const r = await (await fetch("/api/self/console?after=" + termAfter, { cache: "no-store" })).json();
+    if (!r.lines.length) { renderTermFoot(); return; }
+    termAfter = r.lines[r.lines.length - 1].id;
+    const out = $("termOut");
+    const stick = out.scrollHeight - out.scrollTop - out.clientHeight < 40; // only auto-scroll if you're at the bottom
+    out.querySelector(".caret")?.remove();
+    const raw = $("rawOn").checked;
+    const frag = document.createDocumentFragment();
+    for (const l of r.lines) {
+      const row = document.createElement("div"); row.className = "ln t-" + l.type;
+      const ts = document.createElement("span"); ts.className = "ts";
+      const d = new Date(l.at); ts.textContent = d.toLocaleTimeString([], { hour12: false }) + "." + String(d.getMilliseconds()).padStart(3, "0").slice(0, 2);
+      const tag = document.createElement("span"); tag.className = "tag"; tag.textContent = l.type === "res" ? l.msg.slice(2, 5) : TAGS[l.type] || l.type.toUpperCase();
+      const msg = document.createElement("span"); msg.className = "msg"; msg.textContent = l.msg;
+      row.append(ts, tag, msg);
+      if (raw && l.data) { const dt = document.createElement("span"); dt.className = "data"; dt.textContent = l.data; row.append(dt); }
+      frag.append(row);
+    }
+    const caret = document.createElement("span"); caret.className = "caret"; frag.append(caret);
+    out.append(frag);
+    termCount += r.lines.length; termLast = Date.now();
+    while (out.children.length > 900) out.firstChild.remove();
+    if (stick) out.scrollTop = out.scrollHeight;
+  } catch { $("termFoot").textContent = "connection lost · is the server running? start it with start.bat"; return; }
+  renderTermFoot();
+}
+function renderTermFoot() {
+  $("termFoot").textContent = termPaused ? `paused · ${termCount.toLocaleString()} lines so far`
+    : `${termCount.toLocaleString()} lines · ${termLast ? "last output " + ago(Date.now() - termLast) + " ago" : "waiting for output…"} · scroll up to read, it keeps following when you're at the bottom`;
+}
+$("termPause").onclick = () => { termPaused = !termPaused; $("termPause").textContent = termPaused ? "Resume" : "Pause"; renderTermFoot(); if (!termPaused) pollConsole(); };
+$("termClear").onclick = () => { $("termOut").textContent = ""; termCount = 0; renderTermFoot(); };
+setInterval(() => { if (view === "live") pollConsole(); }, 700);
+
+// ================= Mind: watching it teach itself =================
+
+function ago(ms) {
+  const s = Math.max(0, Math.round(ms / 1000));
+  if (s < 60) return s + "s"; const m = Math.round(s / 60); if (m < 60) return m + "m";
+  const h = Math.round(m / 60); if (h < 48) return h + "h"; return Math.round(h / 24) + "d";
+}
+async function pollSelf() {
+  try {
+    const r = await fetch("/api/self", { cache: "no-store" });
+    if (!r.ok) throw 0;
+    mind = await r.json();
+  } catch { mind = null; }
+  renderMind(); renderMode();
+}
+function renderMind() {
+  $("liveDot").classList.toggle("off", !(mind && mind.on));
+  if (view !== "mind") return;
+  $("mindTitle").textContent = aiName() + "'s mind";
+  if (!mind) { $("mindStatus").textContent = "The server is off, so it can't teach itself right now. Start it with start.bat."; return; }
+  const fast = mind.nonstop && mind.on;
+  $("turboOn").checked = mind.nonstop;
+  $("turboCard").classList.toggle("on", fast);
+  $("turboSub").textContent = fast
+    ? `On · learning about ${mind.perMinute.toLocaleString()} things a minute. Everything is also saved to .txt files in the knowledge folder.`
+    : mind.nonstop ? "On, but Teach itself is off on the Brain page."
+    : "Off. Flip it to learn continuously from every source at once.";
+  $("mindOrb").classList.toggle("busy", mind.studying.length > 0 && !fast);
+  $("mindOrb").classList.toggle("turbo-on", fast);
+  $("mindStatus").textContent = !mind.on ? "Self-learning is paused. Turn on Teach itself on the Brain page."
+    : fast ? (mind.studying.length ? `Researching non-stop. Reading about ${listify(mind.studying.slice(0, 2))}…` : "Researching non-stop…")
+    : mind.studying.length ? `Reading about ${listify(mind.studying.slice(0, 3))}…`
+    : `Thinking. Next topic in about ${ago(mind.nextAt - Date.now())}.`;
+  $("mAge").textContent = ago(Date.now() - mind.born);
+  $("mTotal").textContent = mind.studied.toLocaleString();
+  $("mToday").textContent = mind.perMinute.toLocaleString();
+  $("mBrain").textContent = memCount();
+  const src = $("mSources"); src.textContent = "";
+  for (const [k, v] of Object.entries(mind.sources).sort((a, b) => b[1] - a[1])) {
+    const s = document.createElement("span"); s.className = "chip static"; s.textContent = `${k} · ${v.toLocaleString()}`; src.append(s);
+  }
+  if (!src.children.length) { const d = document.createElement("span"); d.className = "none"; d.textContent = "Nothing yet."; src.append(d); }
+  const rc = $("mRecent"), was = new Set([...rc.children].map(e => e.textContent)); rc.textContent = "";
+  if (!mind.recent.length) { const d = document.createElement("span"); d.className = "none"; d.textContent = "Nothing yet."; rc.append(d); }
+  for (const m of mind.recent) {
+    const a = document.createElement(/^https:\/\//.test(m.url) ? "a" : "span");
+    a.className = "chip" + (was.size && !was.has(m.title) ? " new" : "");
+    a.textContent = m.title; if (a.tagName === "A") { a.href = m.url; a.target = "_blank"; a.rel = "noopener noreferrer"; }
+    rc.append(a);
+  }
+  $("queueLabel").textContent = mind.queued ? `Curious about next · ${mind.queued.toLocaleString()} topics waiting` : "Curious about next";
+  const q = $("mQueue"); q.textContent = "";
+  if (!mind.queue.length) { const d = document.createElement("span"); d.className = "none"; d.textContent = "It will pick something on its own."; q.append(d); }
+  for (const item of mind.queue) { const s = document.createElement("span"); s.className = "chip static"; s.textContent = item.topic; s.title = item.from ? "Because of " + item.from : ""; q.append(s); }
+  const j = $("journal"); j.textContent = "";
+  const th = [...mind.thoughts].reverse();
+  if (!th.length) { const d = document.createElement("div"); d.className = "none"; d.textContent = "No thoughts yet. Its first one shows up within a minute."; j.append(d); }
+  for (const t of th) {
+    const el = document.createElement("div"); el.className = "thought";
+    const tm = document.createElement("time"); tm.textContent = ago(Date.now() - t.at) + " ago";
+    const p = document.createElement("p"); p.textContent = t.text;
+    el.append(tm, p); j.append(el);
+  }
+}
+$("studyBtn").onclick = async () => {
+  const topic = $("studyTopic").value.trim(); if (!topic) return;
+  const btn = $("studyBtn"); btn.disabled = true; $("studyHint").textContent = `Studying "${topic}"…`;
+  $("mindOrb").classList.add("busy");
+  try {
+    const r = await (await fetch("/api/self/study", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ topic }) })).json();
+    $("studyHint").textContent = r.ok ? `Learned about ${r.title}. Ask it in a chat!` : r.reason === "busy" ? "It's in the middle of studying. Try again in a few seconds." : r.reason === "offline" ? "It couldn't reach the internet." : `It couldn't find anything about "${topic}".`;
+    if (r.ok) $("studyTopic").value = "";
+  } catch { $("studyHint").textContent = "The server is off. Start it with start.bat."; }
+  btn.disabled = false; pollSelf();
+};
+$("studyTopic").addEventListener("keydown", (e) => { if (e.key === "Enter") $("studyBtn").click(); });
+$("turboOn").addEventListener("change", (e) => {
+  brain.nonstop = e.target.checked; delete brain.turbo;
+  if (brain.nonstop && brain.selfLearning === false) { brain.selfLearning = true; $("selfOn").checked = true; }
+  saveBrain();
+  if (mind) { mind.nonstop = brain.nonstop; mind.on = brain.selfLearning !== false; renderMind(); }
+  setTimeout(pollSelf, 1500);
+});
+setInterval(() => { if (view === "mind") pollSelf(); else renderMind(); }, 3000);
+setInterval(() => { if (view !== "mind") pollSelf(); }, 30000);
+$("newChat").onclick = newChat;
+const mobile = () => matchMedia("(max-width: 820px)").matches;
+$("toggleSide").onclick = () => mobile() ? $("shell").classList.toggle("open") : $("shell").classList.toggle("collapsed");
+$("scrim").onclick = closeSideMobile;
+function closeSideMobile() { $("shell").classList.remove("open"); }
+document.addEventListener("keydown", (e) => { if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.key.toLowerCase() === "o") { e.preventDefault(); newChat(); } });
+
+for (const s of ["Hi!", "Who made you?", "Tell me a joke", "What's your favorite food?"]) {
+  const b = document.createElement("button"); b.type = "button"; b.className = "chip"; b.textContent = s;
+  b.onclick = () => send(s); $("chips").append(b);
+}
+
+// Merge the big knowledge pack into the brain once (keeps everything you taught it)
+async function installPack() {
+  try {
+    const p = await (await fetch("/brain-pack.json", { cache: "no-store" })).json();
+    packMems = p.memories.map(([q, a]) => ({ q, a }));
+    if ((brain.pack || 0) >= p.version) return;
+    const have = new Set(brain.memories.map(m => m.q.toLowerCase()));
+    const firsts = new Set(brain.memories.flatMap(m => variants(m).map(v => v.toLowerCase())));
+    for (const m of packMems) if (!have.has(m.q.toLowerCase()) && !firsts.has(variants(m)[0].toLowerCase())) brain.memories.push({ ...m });
+    brain.pack = p.version; persist("brain", brain);
+  } catch {}
+}
+
+(async function boot() {
+  const [b, c] = await Promise.all([load("brain"), load("chats")]);
+  if (b && Array.isArray(b.memories)) brain = b;
+  else if (online && b === null) persist("brain", brain); // first run ever: the server has no brain yet
+  else { loadFailed = true; }
+  if (Array.isArray(c)) chats = c;
+  $("aiName").value = brain.name;
+  $("webOn").checked = brain.web !== false;
+  $("selfOn").checked = brain.selfLearning !== false;
+  await installPack();
+  pollSelf();
+  renderIdentity(); renderMain(); renderChats(); renderThread(); renderSync(); setTitle(); autosize();
+  checkLLM();
+  autoStartWeb(); // loads an already-downloaded brain into the graphics card
+  input.focus();
+})();
+</script>
+</body>
+</html>

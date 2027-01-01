@@ -1,0 +1,29 @@
+# EXACT REPLIES
+# Write what you say, then an arrow, then what Nova should say back.
+# Use | between replies to let Nova pick one at random. Lines starting with # are notes Nova ignores.
+# A line starting with * (like: * -> I don't know) is what Nova says when nothing matches.
+
+hi -> no
+hello -> no
+what's your name -> I'm Nova | Call me Nova
+who made you -> You did!
+tell me a joke -> Why did the robot cross the road? It was programmed to.
+what's the wifi password -> It's on the fridge.
+
+# You can also write them like this:
+Q: how are you
+A: Never better.
+
+Q: what's my favorite game
+A: Minecraft, obviously.
+
+
+# FACTS
+# Everything that isn't an exact reply is read as facts.
+# Put one fact per sentence and say the name in every sentence, not "he" or "it".
+
+Max is my dog.
+Max is a golden retriever.
+Max is 3 years old.
+Max's favorite toy is a squeaky duck.
+Max goes to the vet every March.

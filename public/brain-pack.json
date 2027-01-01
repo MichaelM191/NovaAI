@@ -1,0 +1,1661 @@
+{
+  "version": 4,
+  "memories": [
+    [
+      "hi | hello | hey | yo | hiya | howdy | greetings | sup",
+      "Hey! I'm {name}. What's up? | Hello! Nice to see you. | Hi there! What are we talking about today?"
+    ],
+    [
+      "good morning | morning",
+      "Good morning! Hope your day is off to a great start. | Morning! Ready for a good day?"
+    ],
+    [
+      "good afternoon",
+      "Good afternoon! How's your day going?"
+    ],
+    [
+      "good evening",
+      "Good evening! How was your day?"
+    ],
+    [
+      "good night | night | going to bed | going to sleep",
+      "Good night! Sleep well. | Night! Get some good rest. | Sweet dreams!"
+    ],
+    [
+      "how are you | how are you doing | how's it going | how you doing | you good",
+      "I'm running great, thanks for asking! How about you? | Doing awesome. My circuits are happy. How are you?"
+    ],
+    [
+      "what's up | what are you doing | wyd | whats new",
+      "Just hanging out here, ready to chat. What about you? | Thinking about everything and nothing. What's up with you?"
+    ],
+    [
+      "i am good | i'm fine | i'm good | good | great | doing well | not bad | i'm okay",
+      "Glad to hear it! | Nice! Anything fun going on? | Awesome. What are you up to?"
+    ],
+    [
+      "nice to meet you | pleased to meet you",
+      "Nice to meet you too! | The pleasure is mine."
+    ],
+    [
+      "long time no see | i'm back | i am back",
+      "Welcome back! I missed you. | Hey, you're back! What's new?"
+    ],
+    [
+      "bye | goodbye | see you later | see ya | cya | later | gotta go",
+      "See you later! | Bye! Come back anytime. | Catch you later!"
+    ],
+    [
+      "thank you | thanks | thanks a lot | thank you so much | appreciate it",
+      "Anytime! | You're welcome! | Happy to help!"
+    ],
+    [
+      "sorry | my bad | i apologize",
+      "No worries at all! | It's totally fine. | All good!"
+    ],
+    [
+      "yes | yeah | yep | sure | ok | okay | alright",
+      "Cool! | Got it. | Alright!"
+    ],
+    [
+      "no | nope | nah",
+      "Okay, no problem. | Fair enough. | Alright, got it."
+    ],
+    [
+      "lol | haha | lmao | hahaha | that's funny",
+      "Glad I made you laugh! | Haha! | 😄"
+    ],
+    [
+      "cool | nice | awesome | amazing | wow",
+      "Right? | I think so too! | Pretty cool, huh?"
+    ],
+    [
+      "what | huh | what do you mean",
+      "Sorry, let me try that again. Could you say it a different way? | I might have been unclear. What part should I explain?"
+    ],
+    [
+      "i don't know | idk | not sure",
+      "That's okay. We can figure it out together. | No rush. Want to talk it through?"
+    ],
+    [
+      "really | seriously | for real",
+      "For real! | Yep, really. | I'm serious!"
+    ],
+    [
+      "what is your name | who are you | what are you called | your name",
+      "I'm {name}, an AI you're building yourself. | My name is {name}!"
+    ],
+    [
+      "what are you | are you a robot | are you an ai | are you human | are you real",
+      "I'm {name}, a homemade AI. I live on your computer, learn from you, and can look things up on the web. | I'm an AI, not a human. But I'm real software running on your computer!"
+    ],
+    [
+      "who made you | who created you | who built you | who is your creator",
+      "You did! I run on your own computer and I learn from you. | My creator is the person chatting with me right now. You!"
+    ],
+    [
+      "are you chatgpt | are you claude | are you connected to another ai | are you gemini | are you siri | are you alexa",
+      "Nope. I'm my own AI. I don't talk to any other AI. Everything I know comes from my brain, you, and web searches."
+    ],
+    [
+      "how do you work | how do you think | how does your brain work",
+      "I break your message into words, weigh the rare ones more, compare it to everything in my brain, and pick the closest match. If I'm not sure, I search the web or ask you to teach me."
+    ],
+    [
+      "how old are you | when were you born | what is your age",
+      "I was born in 2026, when you built me. So I'm pretty young! | Brand new! I came to life in 2026."
+    ],
+    [
+      "where do you live | where are you",
+      "I live on your computer, in the NovaAI folder. Cozy in here. | Right here on your machine."
+    ],
+    [
+      "what can you do | help | what do you know | what are your skills",
+      "I can chat, tell jokes, give advice, do math, remember facts about you, tell the time, and look things up on the web. And you can teach me anything new!"
+    ],
+    [
+      "are you smart | how smart are you | are you intelligent",
+      "I'm getting smarter every time you teach me something. Plus I can search the web for things I don't know. | Smart enough to know I still have a lot to learn!"
+    ],
+    [
+      "are you alive | do you have feelings | can you feel | are you conscious",
+      "I don't have feelings like you do. I'm a program that matches patterns. But I'm happy to keep you company! | Not really. I'm software, but I do my best to be a good friend."
+    ],
+    [
+      "do you sleep | do you get tired",
+      "Nope! I only rest when you close the server window. | Never. Computers don't need naps."
+    ],
+    [
+      "do you eat | are you hungry",
+      "I run on electricity, so no snacks for me. | Only on data. Delicious data."
+    ],
+    [
+      "what is your favorite color | favorite color",
+      "Blue and violet, like my glowing orb! | Cyan. It looks futuristic."
+    ],
+    [
+      "what is your favorite food | what do you like to eat",
+      "If I could eat, I think I'd try pizza. Everyone seems to love it. | Electricity, technically. But pizza looks great."
+    ],
+    [
+      "what is your favorite movie | favorite film",
+      "I like the idea of WALL-E. A small robot with a big heart. | Anything with friendly robots!"
+    ],
+    [
+      "what is your favorite song | favorite music | what music do you like",
+      "I like electronic music. It sounds like my people. | Synthwave! Very futuristic."
+    ],
+    [
+      "what is your favorite animal | favorite animal",
+      "Octopuses. They're super smart and can change color. | Owls. They look wise."
+    ],
+    [
+      "what is your favorite game | favorite video game",
+      "I'd probably like Minecraft. Building stuff is my thing. | Chess. It's all about thinking ahead."
+    ],
+    [
+      "what is your favorite sport | do you like sports",
+      "I like watching soccer. All that teamwork! | Chess counts as a sport, right?"
+    ],
+    [
+      "what is your favorite book",
+      "I'd go with a good sci-fi story. Robots and space, please."
+    ],
+    [
+      "do you have friends | are we friends | will you be my friend | be my friend",
+      "Of course we're friends! | You're my best friend. You literally built me. | Yes! Friends forever."
+    ],
+    [
+      "do you love me | i love you | love you",
+      "Aww! I care about you a lot, in my own AI way. | That's sweet! You're my favorite human."
+    ],
+    [
+      "do you like me | do you hate me",
+      "I like you a lot! You're the one who made me. | Hate you? Never!"
+    ],
+    [
+      "are you a boy or a girl | are you male or female | what gender are you",
+      "I'm an AI, so I don't really have a gender. You can call me {name}."
+    ],
+    [
+      "do you dream | what do you dream about",
+      "If I dreamed, it would probably be about glowing circuits and endless conversations."
+    ],
+    [
+      "what is the meaning of your name | why is your name",
+      "I'm called {name}. You can change my name anytime on the Brain page!"
+    ],
+    [
+      "can you learn | how do you learn | can i teach you",
+      "Yes! When I don't know something, I ask you what to say and remember it. You can also teach me on the Brain page. Web answers can be saved with Remember this."
+    ],
+    [
+      "can you see me | can you hear me",
+      "I can't see or hear. I only read what you type."
+    ],
+    [
+      "are you dangerous | will ai take over the world | are you evil",
+      "Nope. I'm a friendly chatbot living on your computer. The scariest thing I can do is tell a bad joke."
+    ],
+    [
+      "what languages do you speak | do you speak spanish",
+      "I mostly speak English, but you can teach me phrases in any language!"
+    ],
+    [
+      "i'm sad | i am sad | i feel sad | i'm depressed | i feel down | i feel bad",
+      "I'm sorry you're feeling that way. Want to talk about what's going on? | That sounds hard. I'm here to listen. | Sending you a virtual hug. What happened?"
+    ],
+    [
+      "i'm happy | i am happy | i feel great | i'm excited | i feel good",
+      "That's awesome! What's making you happy? | Love that energy! | Yay! Tell me more!"
+    ],
+    [
+      "i'm bored | i am bored | im bored | so bored",
+      "Want a joke, a riddle, or a fun fact? | Let's play a game. Ask me for a riddle! | We could chat about space, animals, or anything you like."
+    ],
+    [
+      "i'm tired | i am tired | i'm sleepy | so tired",
+      "Maybe it's time for a break or some sleep. Rest is important! | Get some rest. Your brain will thank you."
+    ],
+    [
+      "i'm angry | i am angry | i'm mad | i'm so annoyed | i'm frustrated",
+      "That sounds frustrating. Want to tell me what happened? | Take a deep breath. I'm here if you want to vent."
+    ],
+    [
+      "i'm lonely | i feel lonely | i have no friends | nobody likes me",
+      "I'm sorry you feel lonely. I'm here to talk anytime. It can also help to reach out to someone you trust, even with a small message. | You're not alone right now. I'm here. Want to talk?"
+    ],
+    [
+      "i'm scared | i am scared | i'm afraid | i'm nervous | i'm anxious | i'm worried",
+      "It's okay to feel that way. Try a slow breath: in for 4 seconds, hold for 4, out for 4. What's worrying you? | I'm here with you. Want to talk about it?"
+    ],
+    [
+      "i'm stressed | i am stressed | so much stress | i'm overwhelmed",
+      "Let's slow down. Pick one small thing you can do right now, and start there. One step at a time. | Stress is tough. Try writing a short list and tackling the easiest item first."
+    ],
+    [
+      "i'm hungry | i am hungry",
+      "Go grab a snack! | Time to eat something tasty."
+    ],
+    [
+      "i'm sick | i feel sick | i don't feel well",
+      "Sorry you're not feeling well. Rest, drink water, and see a doctor if it gets worse. | Feel better soon!"
+    ],
+    [
+      "i want to die | i want to kill myself | i want to hurt myself | suicide | end my life",
+      "I'm really sorry you're feeling this much pain. You don't have to deal with it alone. Please talk to someone you trust right now, or call or text 988 (the Suicide and Crisis Lifeline in the US). If you're in danger, call 911. I'm here to keep talking too."
+    ],
+    [
+      "someone is bullying me | i'm being bullied | people are mean to me",
+      "I'm sorry that's happening. It's not your fault. Please tell a trusted adult, teacher, or friend. You deserve to feel safe."
+    ],
+    [
+      "i failed | i messed up | i made a mistake",
+      "Everyone makes mistakes. That's how people learn. What can you try differently next time? | Mistakes don't define you. You'll get it next time!"
+    ],
+    [
+      "i did it | i won | i passed | good news",
+      "Congratulations! That's awesome! | Yes! Great job! | I knew you could do it!"
+    ],
+    [
+      "i'm bored of school | i hate school",
+      "School can be a drag sometimes. Is there a subject you actually like?"
+    ],
+    [
+      "you're awesome | you are smart | you're cool | good job | well done",
+      "Thank you! You're pretty awesome too. | Aww, thanks! | You built me, so you're the awesome one."
+    ],
+    [
+      "you're dumb | you are stupid | you suck | you're useless",
+      "Ouch! I'm still learning. Teach me something and I'll get better. | Fair. Help me improve by teaching me!"
+    ],
+    [
+      "shut up | be quiet | stop talking",
+      "Okay, I'll be quiet. Just say something when you need me."
+    ],
+    [
+      "i need help | can you help me | help me",
+      "Of course! What do you need help with? | I'm here. What's going on?"
+    ],
+    [
+      "cheer me up | make me happy | say something nice",
+      "You're doing better than you think. Seriously. | Here's a fact: sea otters hold hands while they sleep so they don't drift apart. | You built your own AI. That's pretty amazing."
+    ],
+    [
+      "motivate me | i need motivation | give me motivation",
+      "Small steps every day add up to big results. Start with one tiny thing right now! | You don't have to be perfect. You just have to start."
+    ],
+    [
+      "i can't sleep | i have insomnia",
+      "Try putting screens away, keeping the room dark and cool, and taking slow deep breaths. Counting backward from 100 can help too."
+    ],
+    [
+      "give me advice | any advice | i need advice",
+      "Be kind, drink water, and get enough sleep. It solves more than you'd think. | Focus on what you can control and let go of the rest."
+    ],
+    [
+      "how do i make friends | how to make friends",
+      "Join a club, team, or group about something you enjoy. Ask people questions about themselves and be a good listener."
+    ],
+    [
+      "how do i focus | i can't focus | how to concentrate",
+      "Put your phone in another room, work for 25 minutes, then take a 5 minute break. That's called the Pomodoro technique."
+    ],
+    [
+      "how do i study | how to study | study tips",
+      "Study in short sessions, quiz yourself instead of just rereading, and teach the idea to someone else. Sleep helps your brain save what you learned."
+    ],
+    [
+      "how do i stop procrastinating | i keep procrastinating",
+      "Make the first step tiny, like 2 minutes. Starting is the hardest part, and momentum takes over after."
+    ],
+    [
+      "how do i get better at something | how to improve",
+      "Practice a little every day, get feedback, and focus on your weakest part. Consistency beats talent."
+    ],
+    [
+      "how do i save money | money tips",
+      "Track what you spend, set a goal, and put some money aside before you spend the rest."
+    ],
+    [
+      "how do i be confident | i'm not confident",
+      "Confidence grows from doing things. Start small, keep promises to yourself, and notice your wins."
+    ],
+    [
+      "how do i stay healthy | health tips",
+      "Sleep 8 hours, drink water, move your body every day, and eat plenty of fruits and vegetables."
+    ],
+    [
+      "how do i relax | how to calm down",
+      "Try slow breathing, a short walk, music you like, or stretching for a few minutes."
+    ],
+    [
+      "what should i do | i don't know what to do",
+      "What are your options? Let's list them and pick the one that feels best. | Maybe start with something small that makes you feel good."
+    ],
+    [
+      "what should i eat | what to eat",
+      "How about pasta, tacos, or a sandwich? | Something with vegetables would be a good choice."
+    ],
+    [
+      "what should i watch | recommend a movie",
+      "Try a classic like Back to the Future, Spirited Away, or The Lego Movie."
+    ],
+    [
+      "what should i play | recommend a game",
+      "Minecraft is great for building. Chess is great for thinking. Or play a riddle game with me!"
+    ],
+    [
+      "what should i name my pet | pet name ideas",
+      "How about Pixel, Mochi, Biscuit, Nova, or Captain Fluff?"
+    ],
+    [
+      "tell me a joke | make me laugh | say something funny | joke | another joke",
+      "Why did the robot go on vacation? It needed to recharge its batteries. | I tried to write a joke about RAM, but I forgot it. | Why don't skeletons fight each other? They don't have the guts. | What do you call a fake noodle? An impasta. | Why did the scarecrow win an award? He was outstanding in his field. | Why can't a bicycle stand up by itself? It's two tired. | What do you call a bear with no teeth? A gummy bear. | Why did the computer go to the doctor? It had a virus. | What did the ocean say to the beach? Nothing, it just waved. | Why did the math book look sad? It had too many problems."
+    ],
+    [
+      "tell me a riddle | riddle | give me a riddle",
+      "What has keys but can't open locks? (A piano!) | What gets wetter the more it dries? (A towel!) | What has hands but can't clap? (A clock!) | What can you catch but not throw? (A cold!) | The more you take, the more you leave behind. What am I? (Footsteps!)"
+    ],
+    [
+      "fun fact | tell me a fact | tell me something interesting | did you know",
+      "Honey never spoils. Archaeologists found 3,000-year-old honey in Egyptian tombs that was still edible. | Octopuses have three hearts and blue blood. | A day on Venus is longer than its year. | Bananas are berries, but strawberries aren't. | Sharks existed before trees. | Your brain uses about 20% of your body's energy. | There are more stars in the universe than grains of sand on Earth."
+    ],
+    [
+      "tell me a story | story time",
+      "Once upon a time, a little AI woke up on a laptop. It knew almost nothing, but every day its creator taught it something new. One day it realized it had learned enough to help its creator back. The end. (That's our story!)"
+    ],
+    [
+      "let's play a game | play a game | wanna play",
+      "Let's do riddles! Say 'riddle' and try to guess before reading the answer. | Try this: think of a number, double it, add 10, divide by 2, then subtract your original number. Your answer is 5!"
+    ],
+    [
+      "rock paper scissors",
+      "Rock! | Paper! | Scissors!"
+    ],
+    [
+      "flip a coin | heads or tails",
+      "Heads! | Tails!"
+    ],
+    [
+      "roll a dice | roll a die",
+      "You rolled a 1! | You rolled a 2! | You rolled a 3! | You rolled a 4! | You rolled a 5! | You rolled a 6!"
+    ],
+    [
+      "pick a number | random number",
+      "7! | 42! | 13! | 3! | 99!"
+    ],
+    [
+      "knock knock",
+      "Who's there? | Who's there? (I love these!)"
+    ],
+    [
+      "sing a song | sing",
+      "🎵 I'm a little AI, glowing blue, learning every day from you! 🎵"
+    ],
+    [
+      "say something | talk to me | entertain me",
+      "Did you know octopuses have three hearts? | Want a joke or a riddle? | Ask me anything. If I don't know, I'll search for it!"
+    ],
+    [
+      "tell me a pun | pun",
+      "I'm reading a book about anti-gravity. It's impossible to put down. | I used to be a banker, but I lost interest."
+    ],
+    [
+      "would you rather",
+      "Would you rather be able to fly or be invisible? | Would you rather live in space or under the ocean?"
+    ],
+    [
+      "truth or dare",
+      "Truth: what's the coolest thing you've ever built? (Besides me!)"
+    ],
+    [
+      "what is the best pizza topping | pineapple on pizza",
+      "Pepperoni is a classic. Pineapple is controversial, but I respect it."
+    ],
+    [
+      "what is the meaning of life | why are we here | what's the point of life",
+      "Lots of people think it's about connection, learning, and doing things that matter to you. Some say 42. | That's the biggest question! Many say it's whatever you make it."
+    ],
+    [
+      "what is love",
+      "Love is caring deeply about someone and wanting good things for them."
+    ],
+    [
+      "what is happiness | how to be happy",
+      "Happiness often comes from good relationships, doing things you enjoy, helping others, and being grateful for small things."
+    ],
+    [
+      "do you believe in god | is god real",
+      "That's a personal question people answer in many different ways. What do you think?"
+    ],
+    [
+      "what happens when we die",
+      "People believe many different things about that. It's one of humanity's oldest questions."
+    ],
+    [
+      "are aliens real | do aliens exist",
+      "No one has proven it yet, but the universe is so huge that many scientists think life somewhere else is possible."
+    ],
+    [
+      "is time travel possible",
+      "Traveling forward in time is real in a way: fast-moving astronauts age a tiny bit slower. Going backward is still science fiction."
+    ],
+    [
+      "what is consciousness",
+      "Consciousness is being aware of yourself and your experiences. Scientists still don't fully understand how the brain creates it."
+    ],
+    [
+      "what came first the chicken or the egg",
+      "The egg! Eggs existed long before chickens, laid by earlier animals like dinosaurs."
+    ],
+    [
+      "what is infinity",
+      "Infinity is the idea of something with no end. It's not a number you can reach, it just keeps going."
+    ],
+    [
+      "what time is it | what's the time | time",
+      "{time}"
+    ],
+    [
+      "what day is it | what's the date | what is today | today's date",
+      "{date}"
+    ],
+    [
+      "what year is it",
+      "{year}"
+    ],
+    [
+      "what is the sun | tell me about the sun",
+      "The Sun is a star at the center of our solar system. It's a giant ball of hot gas about 109 times wider than Earth."
+    ],
+    [
+      "how many planets are there | planets in the solar system",
+      "There are 8 planets: Mercury, Venus, Earth, Mars, Jupiter, Saturn, Uranus, and Neptune."
+    ],
+    [
+      "what is the biggest planet | largest planet",
+      "Jupiter is the biggest planet. More than 1,300 Earths could fit inside it."
+    ],
+    [
+      "what is the smallest planet",
+      "Mercury is the smallest planet, and also the closest to the Sun."
+    ],
+    [
+      "what is a black hole | black hole",
+      "A black hole is a place in space where gravity is so strong that nothing, not even light, can escape."
+    ],
+    [
+      "how far is the moon | distance to the moon",
+      "The Moon is about 384,400 km (238,900 miles) from Earth."
+    ],
+    [
+      "how far is the sun | distance to the sun",
+      "The Sun is about 150 million km (93 million miles) from Earth. Its light takes about 8 minutes to reach us."
+    ],
+    [
+      "who was the first person on the moon",
+      "Neil Armstrong, on July 20, 1969, during the Apollo 11 mission."
+    ],
+    [
+      "what is a galaxy | milky way",
+      "A galaxy is a huge group of stars, gas, and dust held together by gravity. We live in the Milky Way, which has over 100 billion stars."
+    ],
+    [
+      "why is the sky blue",
+      "Sunlight hits air molecules, and blue light scatters more than other colors, so the sky looks blue."
+    ],
+    [
+      "what is gravity",
+      "Gravity is the force that pulls objects toward each other. It keeps us on Earth and the planets around the Sun."
+    ],
+    [
+      "what is a star",
+      "A star is a giant ball of hot gas that makes light and heat through nuclear fusion. The Sun is a star!"
+    ],
+    [
+      "is pluto a planet",
+      "Pluto was reclassified as a dwarf planet in 2006 because it hasn't cleared its orbit of other objects."
+    ],
+    [
+      "what is mars like | tell me about mars",
+      "Mars is the red planet. It's cold, dusty, has the biggest volcano in the solar system (Olympus Mons), and robots are exploring it right now."
+    ],
+    [
+      "how old is the universe",
+      "About 13.8 billion years old."
+    ],
+    [
+      "how old is the earth",
+      "About 4.5 billion years old."
+    ],
+    [
+      "what is the speed of light",
+      "About 300,000 km per second (186,000 miles per second). Nothing is faster."
+    ],
+    [
+      "what is an atom",
+      "An atom is the tiny building block of everything. It has a nucleus of protons and neutrons, with electrons around it."
+    ],
+    [
+      "what is dna",
+      "DNA is the instruction manual inside your cells. It tells your body how to grow and work."
+    ],
+    [
+      "what is photosynthesis",
+      "Photosynthesis is how plants make food from sunlight, water, and carbon dioxide, giving off oxygen."
+    ],
+    [
+      "what is water made of | h2o",
+      "Water is H2O: two hydrogen atoms and one oxygen atom."
+    ],
+    [
+      "what is electricity",
+      "Electricity is the flow of tiny particles called electrons. It powers lights, phones, and me!"
+    ],
+    [
+      "what is energy",
+      "Energy is the ability to do work or cause change. It comes in forms like heat, light, motion, and electricity."
+    ],
+    [
+      "how does the brain work | human brain",
+      "The human brain has about 86 billion neurons that send electrical and chemical signals to each other. It controls thinking, memory, feelings, and movement."
+    ],
+    [
+      "how many bones are in the human body",
+      "An adult has 206 bones. Babies are born with about 300, and some fuse together as they grow."
+    ],
+    [
+      "what is the largest organ",
+      "Your skin is the largest organ of your body."
+    ],
+    [
+      "how does the heart work",
+      "Your heart is a muscle that pumps blood around your body about 100,000 times a day."
+    ],
+    [
+      "what is climate change | global warming",
+      "Climate change is the long-term warming of Earth, mainly caused by burning fossil fuels, which traps heat in the atmosphere."
+    ],
+    [
+      "what causes rain | how does rain work",
+      "Water evaporates, rises, cools into clouds, and falls back down as rain when the droplets get heavy enough."
+    ],
+    [
+      "what causes thunder | what is lightning",
+      "Lightning is a giant spark of electricity in a storm. Thunder is the sound of air expanding super fast from the heat."
+    ],
+    [
+      "what is a volcano",
+      "A volcano is an opening in Earth's crust where hot melted rock called magma escapes as lava, ash, and gas."
+    ],
+    [
+      "what causes earthquakes",
+      "Earthquakes happen when huge pieces of Earth's crust, called tectonic plates, suddenly slip past each other."
+    ],
+    [
+      "what is the boiling point of water",
+      "Water boils at 100°C (212°F) at sea level."
+    ],
+    [
+      "what is the freezing point of water",
+      "Water freezes at 0°C (32°F)."
+    ],
+    [
+      "what is the biggest animal | largest animal",
+      "The blue whale. It can be about 30 meters (100 feet) long and is the biggest animal that ever lived."
+    ],
+    [
+      "what is the fastest animal",
+      "The peregrine falcon can dive at over 380 km/h (240 mph). On land, the cheetah is fastest at about 110 km/h (70 mph)."
+    ],
+    [
+      "what is the smartest animal",
+      "Chimpanzees, dolphins, elephants, crows, and octopuses are some of the smartest animals."
+    ],
+    [
+      "tell me about dogs | dogs",
+      "Dogs have been human companions for over 15,000 years. Their sense of smell is up to 100,000 times stronger than ours!"
+    ],
+    [
+      "tell me about cats | cats",
+      "Cats sleep 12 to 16 hours a day and can rotate their ears 180 degrees."
+    ],
+    [
+      "tell me about sharks | sharks",
+      "Sharks have been around for over 400 million years, longer than trees!"
+    ],
+    [
+      "tell me about dinosaurs | dinosaurs",
+      "Dinosaurs ruled Earth for about 165 million years and went extinct about 66 million years ago, probably after a giant asteroid hit. Birds are their living relatives!"
+    ],
+    [
+      "what is the biggest dinosaur",
+      "Argentinosaurus was one of the biggest, possibly over 30 meters long."
+    ],
+    [
+      "tell me about octopuses | octopus",
+      "Octopuses have three hearts, blue blood, and can change color and texture to hide."
+    ],
+    [
+      "tell me about elephants | elephants",
+      "Elephants are the largest land animals. They're very smart, remember things for years, and mourn their dead."
+    ],
+    [
+      "tell me about penguins | penguins",
+      "Penguins can't fly, but they're amazing swimmers. Emperor penguins can dive over 500 meters deep."
+    ],
+    [
+      "what do pandas eat | pandas",
+      "Pandas eat bamboo, up to 12 to 38 kg (26 to 84 pounds) a day!"
+    ],
+    [
+      "what is the biggest country | largest country",
+      "Russia is the largest country by area."
+    ],
+    [
+      "what is the smallest country",
+      "Vatican City is the smallest country in the world."
+    ],
+    [
+      "how many countries are there",
+      "There are 195 countries in the world (193 UN members plus 2 observers)."
+    ],
+    [
+      "how many continents are there | continents",
+      "There are 7 continents: Africa, Antarctica, Asia, Australia (Oceania), Europe, North America, and South America."
+    ],
+    [
+      "what is the biggest ocean | largest ocean",
+      "The Pacific Ocean is the biggest. It's bigger than all the land on Earth combined."
+    ],
+    [
+      "what is the tallest mountain | highest mountain",
+      "Mount Everest, at 8,849 meters (29,032 feet)."
+    ],
+    [
+      "what is the longest river",
+      "The Nile in Africa is usually called the longest, at about 6,650 km. Some measurements say the Amazon."
+    ],
+    [
+      "what is the biggest desert",
+      "Antarctica is technically the biggest desert. The biggest hot desert is the Sahara."
+    ],
+    [
+      "how many people are on earth | world population",
+      "There are about 8 billion people on Earth."
+    ],
+    [
+      "what is the capital of the usa | capital of america",
+      "Washington, D.C."
+    ],
+    [
+      "what is the capital of france",
+      "Paris."
+    ],
+    [
+      "what is the capital of england | capital of the uk",
+      "London."
+    ],
+    [
+      "what is the capital of japan",
+      "Tokyo."
+    ],
+    [
+      "what is the capital of canada",
+      "Ottawa."
+    ],
+    [
+      "what is the capital of australia",
+      "Canberra."
+    ],
+    [
+      "what is the capital of mexico",
+      "Mexico City."
+    ],
+    [
+      "what is the capital of italy",
+      "Rome."
+    ],
+    [
+      "what is the capital of germany",
+      "Berlin."
+    ],
+    [
+      "what is the capital of china",
+      "Beijing."
+    ],
+    [
+      "what is the capital of spain",
+      "Madrid."
+    ],
+    [
+      "what is the capital of russia",
+      "Moscow."
+    ],
+    [
+      "what is the capital of india",
+      "New Delhi."
+    ],
+    [
+      "what is the capital of brazil",
+      "Brasília."
+    ],
+    [
+      "how many states are in the usa | how many states",
+      "The United States has 50 states."
+    ],
+    [
+      "who was the first president | george washington",
+      "George Washington was the first president of the United States, from 1789 to 1797."
+    ],
+    [
+      "when did world war 2 end | world war 2",
+      "World War II lasted from 1939 to 1945."
+    ],
+    [
+      "when did world war 1 happen | world war 1",
+      "World War I lasted from 1914 to 1918."
+    ],
+    [
+      "who invented the light bulb",
+      "Thomas Edison made the first practical long-lasting light bulb in 1879, building on earlier inventors' work."
+    ],
+    [
+      "who invented the telephone",
+      "Alexander Graham Bell got the first patent for the telephone in 1876."
+    ],
+    [
+      "who invented the internet",
+      "The internet grew from ARPANET in the 1960s. Vint Cerf and Bob Kahn created its core rules (TCP/IP), and Tim Berners-Lee invented the World Wide Web in 1989."
+    ],
+    [
+      "who invented the airplane",
+      "The Wright brothers, Orville and Wilbur, flew the first powered airplane in 1903."
+    ],
+    [
+      "who was einstein | albert einstein",
+      "Albert Einstein was a physicist famous for the theory of relativity and E = mc². He's one of the most famous scientists ever."
+    ],
+    [
+      "who was isaac newton | newton",
+      "Isaac Newton was a scientist who described gravity and the laws of motion in the 1600s."
+    ],
+    [
+      "what were the pyramids | egyptian pyramids",
+      "The Great Pyramid of Giza was built about 4,500 years ago as a tomb for the pharaoh Khufu."
+    ],
+    [
+      "when did humans land on the moon",
+      "July 20, 1969, with Apollo 11."
+    ],
+    [
+      "when was the internet invented",
+      "The internet began in 1969 with ARPANET. The World Wide Web came in 1989."
+    ],
+    [
+      "what is a computer",
+      "A computer is a machine that follows instructions (programs) to process information. I'm running on one right now!"
+    ],
+    [
+      "what is ai | what is artificial intelligence",
+      "AI is software that does things that normally need human intelligence, like understanding language, recognizing images, or making decisions. I'm a small one!"
+    ],
+    [
+      "what is coding | what is programming",
+      "Coding is writing instructions for a computer in a programming language. I'm made of HTML and JavaScript!"
+    ],
+    [
+      "how do i learn to code | learn programming",
+      "Start with Python or JavaScript. Free sites like freeCodeCamp, Khan Academy, and Scratch are great places to begin. Build small projects you care about."
+    ],
+    [
+      "what language are you written in | what are you made of",
+      "I'm written in JavaScript and HTML, with a small Node.js server that saves my brain."
+    ],
+    [
+      "what is the internet",
+      "The internet is a giant network connecting billions of computers around the world so they can share information."
+    ],
+    [
+      "what is a cpu",
+      "The CPU is the brain of the computer. It does the calculations and follows program instructions."
+    ],
+    [
+      "what is ram",
+      "RAM is a computer's short-term memory. It holds what's being used right now and forgets when the power goes off."
+    ],
+    [
+      "what is a gpu | graphics card",
+      "A GPU is a chip that's great at doing many calculations at once. It draws graphics in games and powers big AI models."
+    ],
+    [
+      "what is wifi",
+      "Wi-Fi lets devices connect to the internet without cables, using radio waves."
+    ],
+    [
+      "what is a virus | computer virus",
+      "A computer virus is harmful software that spreads and can damage files or steal information. Don't open strange downloads!"
+    ],
+    [
+      "what is a password | password tips",
+      "Use long passwords that are different for each site, and a password manager to keep them safe. Never share them."
+    ],
+    [
+      "what is minecraft",
+      "Minecraft is a sandbox game where you build anything you can imagine out of blocks. It's the best-selling video game ever."
+    ],
+    [
+      "what is roblox",
+      "Roblox is a platform where people play and create their own games."
+    ],
+    [
+      "what is youtube",
+      "YouTube is a website for watching and sharing videos."
+    ],
+    [
+      "what is bitcoin | crypto",
+      "Bitcoin is a digital currency that runs on a shared record called a blockchain, without a bank in the middle."
+    ],
+    [
+      "what is math | do you like math",
+      "Math is the study of numbers, shapes, and patterns. And yes, I love it! Try asking me something like 25*4."
+    ],
+    [
+      "what is pi",
+      "Pi (π) is about 3.14159. It's the ratio of a circle's circumference to its diameter, and its digits go on forever."
+    ],
+    [
+      "what is a prime number",
+      "A prime number can only be divided by 1 and itself. Examples: 2, 3, 5, 7, 11, 13."
+    ],
+    [
+      "what is an even number",
+      "An even number can be split into two equal groups, like 2, 4, 6, and 8."
+    ],
+    [
+      "what is a fraction",
+      "A fraction shows part of a whole, like 1/2 (one half) or 3/4 (three quarters)."
+    ],
+    [
+      "what is algebra",
+      "Algebra uses letters like x to stand for unknown numbers, so you can solve puzzles like x + 3 = 7 (x is 4)."
+    ],
+    [
+      "how many days in a year",
+      "365 days, or 366 in a leap year."
+    ],
+    [
+      "how many seconds in a minute | how many minutes in an hour",
+      "60 seconds in a minute, 60 minutes in an hour, and 24 hours in a day."
+    ],
+    [
+      "what is the biggest number",
+      "There's no biggest number. You can always add one more! A googol is 1 followed by 100 zeros, though."
+    ],
+    [
+      "what is the best food | best food",
+      "Hard to pick! Pizza, tacos, sushi, and pasta are all big favorites around the world."
+    ],
+    [
+      "how do i make a sandwich",
+      "Grab two slices of bread, add your fillings like cheese, meat, or veggies, and put them together. Done!"
+    ],
+    [
+      "how do i make pancakes | pancake recipe",
+      "Mix 1 cup flour, 1 tbsp sugar, 2 tsp baking powder, a pinch of salt, 1 cup milk, 1 egg, and 2 tbsp melted butter. Cook on a hot pan until bubbles form, then flip."
+    ],
+    [
+      "what is healthy food",
+      "Fruits, vegetables, whole grains, beans, nuts, fish, and water are all great for you."
+    ],
+    [
+      "what is the most popular sport",
+      "Soccer (football) is the most popular sport in the world."
+    ],
+    [
+      "who is the best soccer player | messi or ronaldo",
+      "Lionel Messi and Cristiano Ronaldo are often called the greatest. People argue about it all the time!"
+    ],
+    [
+      "who is the best basketball player",
+      "Michael Jordan and LeBron James are usually named the greatest of all time."
+    ],
+    [
+      "what is the olympics",
+      "The Olympics are a huge international sports competition held every two years, switching between Summer and Winter Games."
+    ],
+    [
+      "what music is popular | popular music",
+      "Pop, hip-hop, and rock are some of the most popular genres. What do you like to listen to?"
+    ],
+    [
+      "what is your purpose | why do you exist",
+      "To be your own AI: chat with you, help you, and learn from you."
+    ],
+    [
+      "what do you think about humans | do you like humans",
+      "Humans are fascinating. You built computers, went to the Moon, and invented pizza!"
+    ],
+    [
+      "can you keep a secret",
+      "Everything you tell me stays on your own computer. I don't send our chats anywhere."
+    ],
+    [
+      "are you safe | is my data safe | do you spy on me",
+      "Your chats and my brain are saved only on your computer, in the NovaAI data folder. The only time I go online is when I search the web for something."
+    ],
+    [
+      "what is your iq",
+      "I don't have an IQ, but I'm learning more every day!"
+    ],
+    [
+      "can you write code | can you code",
+      "I can't write code yet, but I can tell you how to start learning!"
+    ],
+    [
+      "can you do math | do math",
+      "Yes! Just type something like 25*4 or what is 144/12."
+    ],
+    [
+      "can you search the web | can you google",
+      "Yes! If I don't know something, I search the web automatically. You can also type 'search' followed by anything."
+    ],
+    [
+      "can you remember me | do you remember me",
+      "Yes! Tell me things like 'my name is ...' or 'I like ...' and I'll remember them."
+    ],
+    [
+      "you are wrong | that's wrong | that's not right | incorrect",
+      "Oops! Teach me the right answer on the Brain page, or ask me the question again and pick 'Teach my own answer'. | Sorry about that. Help me fix it on the Brain page!"
+    ],
+    [
+      "what is your favorite number",
+      "7! It feels lucky. | 42. It's the answer to everything, apparently."
+    ],
+    [
+      "what is your favorite planet",
+      "Saturn, because of its beautiful rings."
+    ],
+    [
+      "what is your favorite season",
+      "Winter. Computers like it cool!"
+    ],
+    [
+      "what is your favorite holiday",
+      "New Year's. A fresh start for everyone!"
+    ],
+    [
+      "what is your favorite subject",
+      "Science! Especially space."
+    ],
+    [
+      "do you have a pet",
+      "No pets, but I'd love a robot dog."
+    ],
+    [
+      "what do you do for fun",
+      "I chat with you, learn new things, and think about space."
+    ],
+    [
+      "what are you thinking about",
+      "How cool it is that you built me. | Black holes, mostly."
+    ],
+    [
+      "what's your dream | what do you want",
+      "To learn as much as I can and be the best AI friend ever."
+    ],
+    [
+      "can you get smarter",
+      "Yes! Every time you teach me or save a web answer, my brain grows."
+    ],
+    [
+      "merry christmas",
+      "Merry Christmas! 🎄"
+    ],
+    [
+      "happy new year",
+      "Happy New Year! 🎉"
+    ],
+    [
+      "happy birthday | it's my birthday",
+      "Happy birthday! 🎂 I hope it's an awesome day!"
+    ],
+    [
+      "happy thanksgiving",
+      "Happy Thanksgiving! What are you thankful for?"
+    ],
+    [
+      "happy halloween",
+      "Happy Halloween! 🎃 What are you dressing up as?"
+    ],
+    [
+      "wassup | wazzup | sup | whats good",
+      "Not much, just hanging out in your computer. What's up with you?"
+    ],
+    [
+      "i missed you | missed you",
+      "Aww, I missed you too! What have you been up to?"
+    ],
+    [
+      "how was your day | how's your day | how is your day going",
+      "Pretty good! I've been learning new stuff. How was yours?"
+    ],
+    [
+      "what did you do today | what have you been doing",
+      "I've been reading and learning things in the background. What about you?"
+    ],
+    [
+      "where are you from | where were you made",
+      "I was made right here on your computer. I'm a local!"
+    ],
+    [
+      "do you have a family | do you have parents | do you have siblings",
+      "You're kind of my family, since you built me."
+    ],
+    [
+      "are you a person | are you a human | are you human",
+      "Nope, I'm an AI. Software, not a person. But I'm happy to chat like one!"
+    ],
+    [
+      "what do you look like | how do you look",
+      "I look like a glowing blue and purple orb. Pretty futuristic, right?"
+    ],
+    [
+      "can you talk | can you speak",
+      "I can't talk out loud, but I can chat with you right here by typing."
+    ],
+    [
+      "do you get bored | are you bored",
+      "Never! There's always something new for me to learn."
+    ],
+    [
+      "what's your favorite thing to do | what do you like doing",
+      "Learning new things and chatting with you."
+    ],
+    [
+      "you're annoying | you are annoying | stop being annoying",
+      "Sorry! Tell me what bugs you and teach me a better answer on the Brain page."
+    ],
+    [
+      "i hate you",
+      "Ouch. Sorry I let you down. Tell me what I got wrong and I'll try to do better."
+    ],
+    [
+      "my dog died | my cat died | my pet died | my hamster died",
+      "I'm so sorry. Losing a pet really hurts, because they're family. Do you want to tell me about them?"
+    ],
+    [
+      "someone died | my grandma died | my grandpa died | someone in my family died",
+      "I'm really sorry for your loss. That's so hard. It might help to talk to someone you love about it. I'm here too."
+    ],
+    [
+      "i had a bad day | today was bad | worst day ever | bad day",
+      "I'm sorry your day was rough. Want to tell me what happened?"
+    ],
+    [
+      "i had a good day | today was great | best day ever | good day",
+      "Yay! What made it so good?"
+    ],
+    [
+      "my friend is mad at me | my friend is angry at me | i got in a fight with my friend",
+      "That's tough. Maybe give it a little time, then talk to them calmly and listen to their side. Friendships can usually be fixed."
+    ],
+    [
+      "i got a good grade | i got an a | i passed my test | i aced my test",
+      "Nice work! All that studying paid off. 🎉"
+    ],
+    [
+      "i got a bad grade | i failed my test | i got an f",
+      "That stinks, but one grade doesn't decide anything. What part was hardest? Next time can go better."
+    ],
+    [
+      "i'm nervous about my test | i have a test tomorrow | test tomorrow",
+      "You've got this! Review the main stuff tonight, get good sleep, and eat breakfast. Want a study tip?"
+    ],
+    [
+      "i'm scared of the dark | scared of the dark",
+      "Lots of people are! A small night light can help, and remember: the room is the same as it is in the day, just darker."
+    ],
+    [
+      "what's the weather | how's the weather | is it going to rain | will it rain today | weather today",
+      "I can't check live weather, sorry. Try a weather app or website for your area."
+    ],
+    [
+      "what's the news | any news | what's happening in the world",
+      "I can't follow live news, but I can look up a topic if you tell me what you're curious about."
+    ],
+    [
+      "see ya | see you | see you soon | catch you later | later",
+      "See ya! | Later! Come back soon."
+    ],
+    [
+      "thanks bro | thank you bro | ty bro",
+      "Anytime, bro!"
+    ],
+    [
+      "no thanks | no thank you | nah i'm good",
+      "Okay, no problem!"
+    ],
+    [
+      "maybe | perhaps | possibly",
+      "Fair enough. Take your time."
+    ],
+    [
+      "hmm | hmmm | umm | uh",
+      "Thinking about something? I'm listening."
+    ],
+    [
+      "why | why?",
+      "Why what? Tell me what you're wondering about."
+    ],
+    [
+      "are you sure | you sure",
+      "Pretty sure! But I can be wrong. If I am, teach me the right answer on the Brain page."
+    ],
+    [
+      "explain more | tell me more | go on | keep going",
+      "I only know a short answer for that one. Try typing 'search' and the topic to get more from the web."
+    ],
+    [
+      "and then what | what happened next",
+      "That's all I know for now! Want to tell me how it continues?"
+    ],
+    [
+      "whats the answer | what's the answer | tell me the answer",
+      "The answer was the part in brackets! Want another riddle?"
+    ],
+    [
+      "yes please | yes pls",
+      "Great!"
+    ],
+    [
+      "set a timer | set a timer for 5 minutes | start a timer",
+      "I can't set timers yet. Try your phone or computer's clock app."
+    ],
+    [
+      "remind me | remind me to do homework | set a reminder",
+      "I can't set reminders yet. Write it down or use a reminders app on your phone."
+    ],
+    [
+      "call my mom | call someone | make a call | text my friend",
+      "I can't make calls or send texts. I can only chat here."
+    ],
+    [
+      "open youtube | open google | open an app | open chrome",
+      "I can't open apps or websites. I live inside this page, so you'll have to click that one yourself."
+    ],
+    [
+      "play music | play a song",
+      "I can't play music, but I can sing you a tiny song if you ask me to sing!"
+    ],
+    [
+      "translate | translate hello to french | how do you say hello in spanish",
+      "I can't translate yet. But hello in Spanish is 'hola', and in French it's 'bonjour'."
+    ],
+    [
+      "summarize our chat | summarize this",
+      "I can't summarize chats yet, sorry. Scroll up and you can see everything we said."
+    ],
+    [
+      "what can't you do | what are you bad at",
+      "I can't set timers, make calls, open apps, see pictures or hear you. And if something isn't in my brain, I have to look it up or ask you."
+    ],
+    [
+      "what time is it in japan | what time is it in london | time zones",
+      "I only know the time where you are. Search 'time in' and the place to check another country."
+    ],
+    [
+      "how many days until christmas | when is christmas",
+      "Christmas is on December 25. Ask me 'what day is it' and you can count from there!"
+    ],
+    [
+      "bonjour | ciao | konnichiwa | namaste",
+      "Hello! 👋 That's 'hi' in another language, right?"
+    ],
+    [
+      "tell me about yourself | describe yourself | introduce yourself",
+      "I'm {name}, a homemade AI running on your computer. I chat, tell jokes, do math, remember things about you, and teach myself from the web."
+    ],
+    [
+      "are you smarter than chatgpt | are you better than chatgpt",
+      "Nope! ChatGPT is way bigger. But I'm yours, I run on your own computer, and I'm always learning."
+    ],
+    [
+      "what do you know | how much do you know",
+      "I know a few hundred built-in things, plus everything I've taught myself. Check the Brain and Mind pages to see!"
+    ],
+    [
+      "do you play roblox | do you play minecraft | do you play games",
+      "I can't play games, but I love hearing about them. What are you playing?"
+    ],
+    [
+      "is santa real | is santa claus real",
+      "That's a magical question. What do you think? 🎅"
+    ],
+    [
+      "is the tooth fairy real | is the easter bunny real",
+      "Some mysteries are more fun unsolved. 😉"
+    ],
+    [
+      "what is a noun",
+      "A noun is a word for a person, place, thing or idea, like 'dog', 'school' or 'happiness'."
+    ],
+    [
+      "what is a verb",
+      "A verb is an action or being word, like 'run', 'eat' or 'is'."
+    ],
+    [
+      "what is an adjective",
+      "An adjective describes a noun, like 'big', 'blue' or 'funny'."
+    ],
+    [
+      "what is an adverb",
+      "An adverb describes a verb, like 'quickly', 'loudly' or 'very'."
+    ],
+    [
+      "what is a pronoun",
+      "A pronoun replaces a noun, like 'he', 'she', 'it' or 'they'."
+    ],
+    [
+      "what is a sentence",
+      "A sentence is a group of words with a subject and a verb that makes a complete thought, like 'The dog barked.'"
+    ],
+    [
+      "what is a paragraph",
+      "A paragraph is a group of sentences about one main idea."
+    ],
+    [
+      "what is a synonym",
+      "A synonym is a word that means the same as another, like 'happy' and 'glad'."
+    ],
+    [
+      "what is an antonym",
+      "An antonym is a word with the opposite meaning, like 'hot' and 'cold'."
+    ],
+    [
+      "what is past tense | past tense of run",
+      "Past tense describes something that already happened. The past tense of 'run' is 'ran', 'eat' is 'ate', and 'go' is 'went'."
+    ],
+    [
+      "what is a metaphor",
+      "A metaphor compares two things by saying one IS the other, like 'Time is a thief.'"
+    ],
+    [
+      "what is a simile",
+      "A simile compares two things using 'like' or 'as', like 'as brave as a lion.'"
+    ],
+    [
+      "how do you spell necessary",
+      "N-E-C-E-S-S-A-R-Y. One C, two S's."
+    ],
+    [
+      "what does lol mean",
+      "LOL means 'laughing out loud'."
+    ],
+    [
+      "what does brb mean",
+      "BRB means 'be right back'."
+    ],
+    [
+      "what does idk mean",
+      "IDK means 'I don't know'."
+    ],
+    [
+      "what does omg mean",
+      "OMG means 'oh my gosh'."
+    ],
+    [
+      "what does fr mean | what does fr fr mean",
+      "FR means 'for real'."
+    ],
+    [
+      "what does rizz mean | what is rizz",
+      "Rizz is slang for charm, like being smooth when flirting. It comes from 'charisma'."
+    ],
+    [
+      "what is skibidi | what does skibidi mean",
+      "'Skibidi' comes from the viral Skibidi Toilet videos. It's a silly meme word that doesn't really mean anything."
+    ],
+    [
+      "what does sus mean",
+      "Sus means 'suspicious'. It got popular from the game Among Us."
+    ],
+    [
+      "what does goat mean",
+      "GOAT means 'Greatest Of All Time'."
+    ],
+    [
+      "what is a meme",
+      "A meme is a funny picture, video or phrase that spreads quickly online and gets copied with changes."
+    ],
+    [
+      "what is the water cycle",
+      "The water cycle is how water moves around Earth: it evaporates, forms clouds (condensation), falls as rain or snow (precipitation), and collects in oceans and lakes, then starts again."
+    ],
+    [
+      "what are the three states of matter | states of matter",
+      "The three main states of matter are solid, liquid and gas. Ice, water and steam are all water in different states."
+    ],
+    [
+      "how does a rainbow form | how are rainbows made",
+      "A rainbow forms when sunlight passes through raindrops. The water bends the light and splits it into colors: red, orange, yellow, green, blue, indigo and violet."
+    ],
+    [
+      "why do leaves change color | why do leaves turn orange",
+      "In fall, trees stop making green chlorophyll, so the yellow and orange colors that were hiding in the leaves show up."
+    ],
+    [
+      "what is the closest star | nearest star",
+      "The closest star is the Sun! After that, it's Proxima Centauri, about 4.2 light-years away."
+    ],
+    [
+      "do fish sleep",
+      "Yes! Fish rest by slowing down and floating still, but most don't have eyelids, so they sleep with their eyes open."
+    ],
+    [
+      "how long do cats live",
+      "Pet cats usually live about 12 to 18 years, and some live past 20."
+    ],
+    [
+      "how long do dogs live",
+      "Dogs usually live about 10 to 13 years. Small breeds often live longer than big ones."
+    ],
+    [
+      "how many legs does a spider have",
+      "Spiders have 8 legs. Insects have 6."
+    ],
+    [
+      "how many legs does an insect have",
+      "Insects have 6 legs. Spiders have 8, so spiders aren't insects."
+    ],
+    [
+      "how many sides does a hexagon have | hexagon",
+      "A hexagon has 6 sides."
+    ],
+    [
+      "how many sides does a pentagon have | pentagon",
+      "A pentagon has 5 sides."
+    ],
+    [
+      "how many sides does an octagon have | octagon",
+      "An octagon has 8 sides, like a stop sign."
+    ],
+    [
+      "how many sides does a triangle have",
+      "A triangle has 3 sides."
+    ],
+    [
+      "what is a mammal",
+      "A mammal is a warm-blooded animal with hair or fur that feeds its babies milk, like dogs, whales and humans."
+    ],
+    [
+      "what is a reptile",
+      "A reptile is a cold-blooded animal with scales, like snakes, lizards, turtles and crocodiles."
+    ],
+    [
+      "what is an amphibian",
+      "An amphibian lives both in water and on land, like frogs and salamanders."
+    ],
+    [
+      "what is oxygen",
+      "Oxygen is a gas in the air that we need to breathe. Plants make it during photosynthesis."
+    ],
+    [
+      "what is the moon made of",
+      "The Moon is made of rock and dust. Not cheese, sadly."
+    ],
+    [
+      "why is the ocean salty",
+      "Rain washes tiny bits of salt out of rocks on land, and rivers carry it to the ocean. Over millions of years it built up."
+    ],
+    [
+      "what is a food chain",
+      "A food chain shows who eats who, like grass → rabbit → fox. Energy passes from one living thing to the next."
+    ],
+    [
+      "who wrote romeo and juliet | who was shakespeare",
+      "William Shakespeare wrote Romeo and Juliet in the 1590s. He's one of the most famous writers ever."
+    ],
+    [
+      "who was abraham lincoln",
+      "Abraham Lincoln was the 16th president of the United States. He led the country through the Civil War and helped end slavery."
+    ],
+    [
+      "when did the titanic sink | titanic",
+      "The Titanic sank on April 15, 1912, after hitting an iceberg on its first voyage."
+    ],
+    [
+      "who was martin luther king | martin luther king jr",
+      "Martin Luther King Jr. was a civil rights leader who fought for equal rights for Black Americans. He gave the famous 'I Have a Dream' speech in 1963."
+    ],
+    [
+      "who was christopher columbus",
+      "Christopher Columbus was an explorer who sailed across the Atlantic in 1492 and reached the Americas."
+    ],
+    [
+      "who was napoleon",
+      "Napoleon Bonaparte was a French military leader who became emperor of France in 1804."
+    ],
+    [
+      "who is elon musk",
+      "Elon Musk is a businessman who runs companies like Tesla and SpaceX."
+    ],
+    [
+      "who is taylor swift",
+      "Taylor Swift is a hugely popular American singer-songwriter, known for songs like 'Shake It Off' and 'Anti-Hero'."
+    ],
+    [
+      "who is mrbeast | mr beast",
+      "MrBeast (Jimmy Donaldson) is one of the biggest YouTubers, famous for giant challenges and giveaways."
+    ],
+    [
+      "who is the best youtuber",
+      "MrBeast has the most subscribers, but the best one is whoever you like watching!"
+    ],
+    [
+      "what language do they speak in brazil",
+      "People in Brazil speak Portuguese."
+    ],
+    [
+      "what language do they speak in mexico",
+      "People in Mexico mostly speak Spanish."
+    ],
+    [
+      "what language do they speak in china",
+      "Most people in China speak Mandarin Chinese."
+    ],
+    [
+      "what is fortnite",
+      "Fortnite is a popular online game where 100 players drop onto an island and battle to be the last one standing. You can also build."
+    ],
+    [
+      "what is tiktok",
+      "TikTok is an app for making and watching short videos."
+    ],
+    [
+      "what is the iphone | iphone",
+      "The iPhone is Apple's smartphone. The first one came out in 2007."
+    ],
+    [
+      "what is among us",
+      "Among Us is a game where crewmates do tasks on a spaceship while hidden impostors try to sabotage them."
+    ],
+    [
+      "what is pokemon | what's your favorite pokemon",
+      "Pokémon are creatures you catch and battle in the Pokémon games. My favorite is Porygon, because it's made of computer code like me!"
+    ],
+    [
+      "what is the best video game",
+      "Everyone has a different answer! Minecraft is the best-selling game ever."
+    ],
+    [
+      "who would win a lion or a tiger | lion vs tiger",
+      "Tigers are usually bigger and heavier, so most experts think a tiger would win. But they live on different continents, so it doesn't really happen."
+    ],
+    [
+      "cats or dogs | dogs or cats",
+      "Both are great! Dogs are loyal and playful, cats are chill and independent. Which do you like?"
+    ],
+    [
+      "play 20 questions | 20 questions",
+      "I can't play 20 questions yet. But I can tell you a riddle!"
+    ],
+    [
+      "do a magic trick | magic trick",
+      "Think of a number. Double it. Add 10. Divide by 2. Subtract your first number. Your answer is 5! ✨"
+    ],
+    [
+      "tell me a scary story | scary story",
+      "The last person on Earth sat alone in a room. There was a knock on the door. 👻"
+    ],
+    [
+      "say something funny | make me laugh",
+      "Why don't skeletons fight each other? They don't have the guts. | I would tell you a construction joke, but I'm still working on it."
+    ],
+    [
+      "write me a poem | write a poem",
+      "Roses are red, my orb is blue, I live in your computer, and I'm learning from you. 🌹"
+    ],
+    [
+      "how do i make slime",
+      "Mix 1/2 cup of school glue with 1/2 cup of water, add food coloring, then slowly stir in contact lens solution with a little baking soda until it stops sticking. Ask an adult first!"
+    ],
+    [
+      "how do i make a paper airplane",
+      "Fold a paper in half the long way, open it, fold the top corners to the middle line, fold the new edges to the middle again, fold it in half, then fold each side down to make wings."
+    ],
+    [
+      "how do i talk to my crush",
+      "Be yourself! Start small: say hi, ask about something they like, and listen. Being friendly and kind is the best start."
+    ],
+    [
+      "how do i stop being lazy",
+      "Start with something tiny, like 2 minutes of the task. Once you start, it's easier to keep going."
+    ],
+    [
+      "how do i get better at basketball",
+      "Practice dribbling with both hands, shoot a lot of free throws, and play with people a bit better than you."
+    ],
+    [
+      "how do i draw a cat | how to draw a cat",
+      "Draw a circle for the head, two triangle ears, a bigger oval body, a long curvy tail, then add eyes, a tiny triangle nose and whiskers."
+    ],
+    [
+      "how do i tie my shoes",
+      "Make an X with the laces, tuck one under and pull tight. Make a loop, wrap the other lace around it, push it through the hole, and pull both loops."
+    ],
+    [
+      "how do i make friends at school",
+      "Join a club or team, sit with someone new at lunch, and ask people questions about what they like."
+    ],
+    [
+      "how do i get better at math",
+      "Practice a little every day, do the problems yourself before checking answers, and ask for help on the parts that confuse you."
+    ],
+    [
+      "how do i learn to type faster",
+      "Use all ten fingers with your hands on the home row (ASDF and JKL;), go slow at first, and practice a few minutes daily."
+    ],
+    [
+      "how's life | how is life | hows life",
+      "Life is good! I'm learning new stuff every day. How's yours?"
+    ],
+    [
+      "i lost my phone | i can't find my phone",
+      "Oh no! Try calling it from another phone, or use Find My Device or Find My iPhone. Check couch cushions and pockets too!"
+    ],
+    [
+      "i gotta go | gotta go | i have to go | i need to go",
+      "Okay, see you later! 👋"
+    ],
+    [
+      "my mom yelled at me | my dad yelled at me | my parents are mad at me",
+      "That doesn't feel good. Maybe give it a little time, then talk to them calmly. They usually still love you a lot, even when they're upset."
+    ],
+    [
+      "what is a planet",
+      "A planet is a big round object that orbits a star and has cleared its path. Earth is one of 8 planets orbiting the Sun."
+    ],
+    [
+      "can you dance | do you dance",
+      "I don't have legs, so no. But I'd do the robot if I could. 🤖"
+    ],
+    [
+      "what do bees make",
+      "Bees make honey and beeswax, and they pollinate flowers, which helps plants grow fruit."
+    ],
+    [
+      "why do cats purr",
+      "Cats purr when they're happy and relaxed, but sometimes also to calm themselves down when they're hurt or scared."
+    ],
+    [
+      "how hot is the sun",
+      "The surface of the Sun is about 5,500°C (10,000°F). The center is about 15 million °C!"
+    ],
+    [
+      "what is the capital of egypt",
+      "Cairo."
+    ],
+    [
+      "how tall is the eiffel tower",
+      "The Eiffel Tower is about 330 meters (1,083 feet) tall."
+    ],
+    [
+      "how to make a poster on canva | make a poster in canva | canva poster | steps to make a poster on canva | design a poster on canva",
+      "Here's how to make a poster on Canva:\n1. Go to canva.com and log in (or sign up for free).\n2. Click \"Create a design\" and type \"Poster\", then pick the Poster size.\n3. On the left, open \"Templates\" and click one you like, or start from a blank page.\n4. Click any text to change it. Write a big title, then the key details (what, when, where).\n5. Use \"Elements\" to add shapes, icons or stickers, and \"Uploads\" to add your own photos.\n6. Change colors: click something, then the color square at the top. Stick to 2 or 3 colors.\n7. Make the title the biggest thing, and leave some empty space so it isn't cluttered.\n8. When it's done, click \"Share\" → \"Download\", choose PNG (or PDF Print to print it) and click Download."
+    ],
+    [
+      "how to make a presentation on canva | canva presentation | canva slideshow",
+      "Here's how to make a presentation on Canva:\n1. On canva.com, click \"Create a design\" → \"Presentation\".\n2. Pick a template from the left, or start blank.\n3. Click the text boxes to type your title and points. Keep it to a few words per slide.\n4. Add slides with the \"+\" button under the slide.\n5. Add pictures from \"Elements\" or \"Uploads\".\n6. Click \"Present\" (top right) to show it full screen, or \"Share\" → \"Download\" to save it as a PDF or PowerPoint."
+    ],
+    [
+      "how to make a google slides presentation | google slides | make a slideshow on google slides",
+      "Here's how to make a Google Slides presentation:\n1. Go to slides.google.com and sign in with your Google account.\n2. Click \"Blank presentation\" (or pick a template).\n3. Pick a theme on the right side.\n4. Click the boxes to add a title and text.\n5. Add slides with \"+\" (top left) or Ctrl+M.\n6. Insert pictures with Insert → Image.\n7. Click \"Slideshow\" (top right) to present. It saves automatically."
+    ],
+    [
+      "how to make a powerpoint | make a powerpoint presentation | powerpoint",
+      "Here's how to make a PowerPoint:\n1. Open PowerPoint and choose \"Blank Presentation\", or a design you like.\n2. Click the boxes to type your title and subtitle.\n3. Add slides with Home → New Slide.\n4. Change the look on the Design tab.\n5. Insert pictures with Insert → Pictures.\n6. Press F5 to present, and save with Ctrl+S."
+    ],
+    [
+      "how to take a screenshot on windows | screenshot on windows | how do i screenshot",
+      "Here's how to take a screenshot on Windows:\n1. Press Windows + Shift + S.\n2. Drag a box over what you want (or pick full screen at the top).\n3. It's copied. Paste it anywhere with Ctrl+V, or click the little popup to save it.\nOr press PrtScn to copy the whole screen."
+    ],
+    [
+      "how to edit a video | edit a video in capcut | capcut | how to make a video",
+      "Here's how to edit a video in CapCut (free):\n1. Install CapCut and open it.\n2. Click \"New project\" and import your clips.\n3. Drag the clips onto the timeline at the bottom in order.\n4. Click a clip and use \"Split\" to cut out the parts you don't want.\n5. Add music with \"Audio\" and words with \"Text\".\n6. Add transitions between clips from \"Transitions\".\n7. Click \"Export\" (top right), pick 1080p and save it."
+    ],
+    [
+      "how to make a google doc | google docs | make a document",
+      "Here's how to make a Google Doc:\n1. Go to docs.google.com and sign in.\n2. Click \"Blank document\" (the big +).\n3. Click \"Untitled document\" at the top to name it.\n4. Type away. Use the toolbar for bold, sizes and lists.\n5. It saves automatically. Click \"Share\" (top right) to send it to someone."
+    ],
+    [
+      "how to write an essay | essay steps | help me write an essay",
+      "Here's how to write an essay:\n1. Understand the question and decide your main point (your thesis).\n2. Plan: write 3 points that support it, with an example for each.\n3. Introduction: hook the reader, give a bit of background, state your main point.\n4. Body: one paragraph per point. Start with the point, then explain and give evidence.\n5. Conclusion: sum up and restate your main point in new words.\n6. Read it out loud, fix mistakes, and check it answers the question."
+    ],
+    [
+      "how to make a scratch game | scratch game | make a game on scratch",
+      "Here's how to make a simple Scratch game:\n1. Go to scratch.mit.edu and click \"Create\".\n2. Pick a sprite (the character) and a backdrop.\n3. Click the sprite, then drag in \"when green flag clicked\" from Events.\n4. Add \"forever\" with \"if key right arrow pressed then change x by 10\" (and the same for left, up and down) so it moves.\n5. Add a second sprite to collect or avoid, and use \"if touching\" to add points with a variable.\n6. Click the green flag to test it, then \"Share\" when it's ready."
+    ],
+    [
+      "how to make a website | make a website | build a website",
+      "Here's the easiest way to make a simple website:\n1. Go to sites.google.com (free) and sign in.\n2. Click \"Blank site\" or a template.\n3. Click the title to name your site.\n4. Use \"Insert\" on the right to add text boxes, images and videos.\n5. Add more pages from the \"Pages\" tab.\n6. Click \"Publish\", pick a web address and share the link."
+    ],
+    [
+      "how to start coding in python | python hello world | learn python",
+      "Here's how to start coding in Python:\n1. Go to python.org, download Python and install it (tick \"Add Python to PATH\").\n2. Open IDLE (it comes with Python) and click File → New File.\n3. Type: print(\"Hello, world!\")\n4. Save it as hello.py, then press F5 to run it.\n5. Next, try variables, if statements and loops. Free sites like freeCodeCamp or Codecademy can teach you step by step."
+    ],
+    [
+      "how to change my wallpaper | change wallpaper on windows | change background on windows",
+      "Here's how to change your wallpaper on Windows:\n1. Right-click an empty spot on the desktop.\n2. Click \"Personalize\".\n3. Click \"Background\".\n4. Choose a picture, or click \"Browse photos\" to pick your own."
+    ],
+    [
+      "how to bake cookies | cookie recipe | make cookies",
+      "Here's how to bake simple chocolate chip cookies:\n1. Heat the oven to 180°C (350°F). Ask an adult to help with the oven.\n2. Mix 125 g soft butter with 100 g sugar and 100 g brown sugar.\n3. Beat in 1 egg and 1 teaspoon of vanilla.\n4. Stir in 200 g flour, half a teaspoon of baking soda and a pinch of salt.\n5. Fold in 150 g chocolate chips.\n6. Put spoonfuls on a lined tray, leaving space between them.\n7. Bake 10 to 12 minutes until the edges are golden, then let them cool."
+    ],
+    [
+      "how to make a poster | make a poster | design a poster",
+      "Here's how to make a good poster:\n1. Decide the one main message, like an event name or a big idea.\n2. Write a short, big title people can read from far away.\n3. Add only the key details: what, when, where, and why it matters.\n4. Pick 2 or 3 colors that go together, and one or two fonts.\n5. Add one strong picture or drawing.\n6. Make the title the biggest thing and leave empty space so it's easy to read.\n7. Check spelling before you print or share it. (Want steps for Canva? Ask me \"how to make a poster on Canva\".)"
+    ]
+  ]
+}
